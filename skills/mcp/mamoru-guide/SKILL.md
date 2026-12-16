@@ -16,6 +16,14 @@ Mamoru MCP и отдаёт именно её: агент по умолчанию
 `config_probe`, `kubejs_lint`, `port_check`, `quest_lint`, `journal_lint`, `journal_compact`,
 `spark_summary`, `spark_chains`, `check_text`, `check_layout`, `env_probe`, `analyze_batch`.
 
+## Зачем MCP
+
+Локализация данных: сначала `catalog` даёт короткие описания и триггеры, затем
+`get_skill(name)` загружает в контекст только тело нужного навыка. Не нужно читать все
+`SKILL.md` или держать их в промпте; доменные tools и `run_harness` сразу дают готовые
+проверки. Это удобный и экономный способ работать, а не набор запретов: прямой доступ к
+файлам остаётся на усмотрение агента.
+
 ## Порядок работы
 
 1. `mcp__mamoru__catalog()` → 19 DSH-навыков этого репозитория; сопоставь задачу с
