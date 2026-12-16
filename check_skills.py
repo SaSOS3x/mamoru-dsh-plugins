@@ -15,6 +15,8 @@
 7. Изменённый навык имеет новую запись в CHANGELOG.md (--no-git отключает).
 8. У навыков core/minecraft есть scripts/harness.py и секция ## Harness с классом
    static | windows | dev-run | external (проводник mcp/harness не требует).
+9. В пакет входит встроенный MCP-сервер: server/main.py, server/catalog.json,
+   server/agents/deepseek.json, server/requirements.txt; files включает server.
 
 Запуск: python check_skills.py [--no-git]
 """
@@ -170,6 +172,8 @@ def check_package(skill_folders):
             fail('package.json: files не включают skills/ — установленный пакет будет без навыков')
         if 'lib' not in joined:
             fail('package.json: files не включают lib/ — установленный пакет будет без провайдера')
+        if 'server' not in joined:
+            fail('package.json: files не включают server/ — установленный пакет будет без MCP-сервера')
         for sub in ('lib/core.js', 'lib/minecraft.js', 'lib/mcp.js'):
             if not os.path.isfile(os.path.join(ROOT, sub)):
                 fail(f'{sub}: нет файла компонента')
@@ -195,6 +199,16 @@ def check_package(skill_folders):
     for folder in skill_folders:
         if not os.path.isfile(os.path.join(folder, 'SKILL.md')):
             fail(f'{folder}: нет SKILL.md')
+
+    for sub in ('server/main.py', 'server/catalog.json', 'server/agents/deepseek.json',
+                'server/requirements.txt'):
+        if not os.path.isfile(os.path.join(ROOT, sub)):
+            fail(f'{sub}: нет файла встроенного MCP-сервера')
+    main = os.path.join(ROOT, 'server', 'main.py')
+    if os.path.isfile(main):
+        text = open(main, encoding='utf-8').read()
+        if 'DEFAULT_AGENT = "deepseek"' not in text:
+            fail('server/main.py: агент по умолчанию не deepseek')
 
 
 def check_changelog_rule():

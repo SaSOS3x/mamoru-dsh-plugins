@@ -1,0 +1,263 @@
+[
+  {
+    "name": "agent-delegation",
+    "description": "Выбор модели и усилия для подагентов, что делать самому, что отдать агенту, что положить в промпт (решения пользователя, пути, запреты, формат ответа), как проверить результат и разобрать ошибку агента. Use before any subagent, subagent_fork, send_message or workflow call, when delegating or reviewing a subagent report. Фразы: «агенты», «субагенты», «подели задачи», «workflow», «запусти параллельно», «сделай дешевле», «лимиты», «какую модель брать», «проверь работу агента».",
+    "triggers": [
+      "приёмка отчёта субагента",
+      "границы делегирования",
+      "экономика делегирования"
+    ],
+    "paths": [],
+    "harness_class": "static",
+    "component": "core"
+  },
+  {
+    "name": "browse-like-user",
+    "description": "Как искать живые данные на сайтах через браузер как обычный посетитель: цены, наличие, доставку на маркетплейсах (Wildberries, Ozon, Яндекс Маркет, Авито). Работа через страницу без запросов к внутренним API, паузы, регион через интерфейс, условия пользователя по карточкам, итог с доставкой и условием цены, капча и блок по IP. Use when looking up live prices, stock or delivery. Фразы: «найди на маркетплейсе», «сравни цены», «сайт блокирует», «капча».",
+    "triggers": [
+      "живые цены",
+      "доставка на сайте",
+      "маркетплейс",
+      "браузерный MCP"
+    ],
+    "paths": [],
+    "harness_class": "external",
+    "component": "core"
+  },
+  {
+    "name": "kubejs-neoforge-2101",
+    "description": "Скрипты KubeJS 2101 (NeoForge 1.21.1): ошибки JS→Java, перегрузки Rhino, Java.loadClass, переименованные методы, тайминг событий, рецепты (вкл. Create 6), JsonIO, офлайн-тесты Rhino. KubeJS 2101 scripts: number/overload crashes, renames, events. Триггеры: «скрипт не работает», «ошибка в скрипте», «кубик», CubeJS, «крафт через скрипт», «рецепт», Cannot find function, ambiguous, «после /reload», «перенеси скрипт», [KubeJS Server] errors, kubejs/startup_scripts, server_scripts, client_scripts.",
+    "triggers": [
+      "KubeJS 2101",
+      "скрипты kubejs/",
+      "ошибки Rhino",
+      "перенос с 1.20.1"
+    ],
+    "paths": [
+      "kubejs/**"
+    ],
+    "harness_class": "dev-run",
+    "component": "minecraft"
+  },
+  {
+    "name": "lostcities-biome-zones-mixin",
+    "description": "Зоны биомов по правилу (пустошь каждые N блоков) миксином на источник биомов, NeoForge 1.21.1; полоса без городов на границе стилей Lost Cities, офлайн-доказательство миксина, диапазоны зависимостей, C2ME. Триггеры: «зоны биомов», «пустошь каждые 10000 блоков», «город на границе биомов», «город другого стиля в пустоши», «миксин не сработал», «мир крашится при генерации», 'mod only supports lostcities', MultiNoiseBiomeSource, TerraBlender / Biolith.",
+    "triggers": [
+      "Lost Cities",
+      "зоны биомов",
+      "миксин",
+      "полоса без городов"
+    ],
+    "paths": [],
+    "harness_class": "dev-run",
+    "component": "minecraft"
+  },
+  {
+    "name": "minecraft-worldgen-density-1-21",
+    "description": "Рельеф Minecraft 1.21.1 (NeoForge): обёртки density functions (offset, erosion, jaggedness), noise_settings, регионы TerraBlender, подгонка высот под Lost Cities, замер высот офлайн кодом игры. Триггеры: «слишком гористо», «сделай рельеф ровнее», «меньше гор», «города не влезают в рельеф», «больше такого-то биома», «высота земли», density function, noise settings, «замерь без запуска игры».",
+    "triggers": [
+      "density-функции",
+      "TerraBlender",
+      "рельеф 1.21",
+      "замер worldgen"
+    ],
+    "paths": [
+      "**/worldgen/**"
+    ],
+    "harness_class": "dev-run",
+    "component": "minecraft"
+  },
+  {
+    "name": "modpack-port-neoforge",
+    "description": "Порт модпака 1.20.1 Forge → 1.21.1 NeoForge: данные в data-мод jar, постройки и палитры Lost Cities, лут, теги, главы FTB Quests 2101, замена мода без версии 1.21.1, перенос конфигов, чтение latest.log и краша. Триггеры: «переносим главу», «собери jar», «пересобери дата-джар», «мир крашится», «краш при старте», «что с лутом», «квесты не грузятся», «нет блока в палитре», «мод обновился», port a chapter, rebuild data jar, missing block, loot table error, Invalid formatting in quest.",
+    "triggers": [
+      "порт сборки",
+      "1.20.1 Forge -> 1.21.1 NeoForge",
+      "перенос с 1.18.2",
+      "квесты"
+    ],
+    "paths": [],
+    "harness_class": "static",
+    "component": "minecraft"
+  },
+  {
+    "name": "neoforge-client-hud",
+    "description": "NeoForge 1.21.1 client HUD and its settings screen: keep the physical size at GUI x2 on x3/x4, four corners, whole-HUD/font/wave scales in a CLIENT ModConfigSpec, a persistent screen and a key binding, full-texture drawing without background, and client/server attachment sync that does not lock the UI. Triggers: HUD слишком большой на x3, настройки HUD, GUI scale, клиентский конфиг HUD, stale client state, лечение не нажимается.",
+    "triggers": [
+      "клиентский HUD",
+      "рендер оверлея",
+      "paths-гейт"
+    ],
+    "paths": [
+      "**/client/**/hud/**",
+      "**/client/**/gui/**",
+      "**/client/**/screen/**",
+      "**/client/**/render/**",
+      "**/client/**/overlay/**",
+      "assets/**/textures/gui/**"
+    ],
+    "harness_class": "dev-run",
+    "component": "minecraft"
+  },
+  {
+    "name": "neoforge-dev-experiments",
+    "description": "Автотесты своего мода в dev-прогонах NeoForge 1.21.1 из Gradle (ModDevGradle): конфиг и папка на опыт, настройки папки до первого запуска, мир из кода, тур с RESULT PASS/FAIL, лимит на каждое ожидание, watchdog выхода, честные FPS/TPS. Триггеры: «dev-клиент из Gradle», «dev-сервер», «автотест», «тур», «опыт в игре», «поэтапно с тестами», runClient, «прогон висит», «зависло окно», «чёрный экран после выхода», «dev-сервер не закрылся», «замер в dev», Found unused register callbacks, Sodium в dev.",
+    "triggers": [
+      "автотесты мода",
+      "Gradle dev-прогон",
+      "фабрика харнессов"
+    ],
+    "paths": [],
+    "harness_class": "dev-run",
+    "component": "minecraft"
+  },
+  {
+    "name": "neoforge-mod-configs",
+    "description": "Конфиги модов NeoForge 1.21.1: COMMON/CLIENT/SERVER/STARTUP *.toml, когда и где читаются, сидинг defaultconfigs, типы ModConfigSpec, значения из KubeJS, file watcher; проверенные факты Lost Cities, Lost Souls, The Hordes, BOP, TerraBlender, Distant Horizons. Триггеры: «конфиги не встали», «профиль не применился», «настройка не работает», «конфиг сбрасывается», «изменил toml, ничего не поменялось», «defaultconfigs не работает», config did not apply.",
+    "triggers": [
+      "конфиги модов 1.21.1",
+      "config/",
+      "defaultconfigs/",
+      "конфиг не применился"
+    ],
+    "paths": [
+      "config/**",
+      "defaultconfigs/**"
+    ],
+    "harness_class": "static",
+    "component": "minecraft"
+  },
+  {
+    "name": "port-from-1182-pack",
+    "description": "Порт контента из старого модпака 1.18.2 Forge в 1.21.1 NeoForge данными (пример: DeceasedCraft 5.5.5): постройки, палитры и стили Lost Cities 1.18, KubeJS 1802 (onEvent) → 2101, In Control / FX Control, armorsets, биомы BOP 1.18, измерения, noise settings, лут, порталы (Custom Portal API). Триггеры: «перенеси из старой сборки», «из 1.18.2», «пустоши», «измерение», «портал», «старый скрипт 1.18», «onEvent не работает», port from 1.18.2, old pack, wasteland, custom dimension json.",
+    "triggers": [
+      "перенос из 1.18.2",
+      "контент только в 1.18.2",
+      "port-from-1182"
+    ],
+    "paths": [],
+    "harness_class": "static",
+    "component": "minecraft"
+  },
+  {
+    "name": "project-journal",
+    "description": "Ведение проекта по циклу: задачи и их разбор, проверка плана, после каждого шага проверка результата и запись в дневник (что сделано, проблемы, что не вышло). Человек в контуре: что сказать перед запуском окна, его наблюдения как проверка, вердикт по ощущениям, остановка на вехах. Сжатие дневника скриптом, среда проекта. Use when starting or continuing any multi-step project. Фразы: «начинаем проект», «составь задачи», «где остановились», «веди дневник», «сожми дневник».",
+    "triggers": [
+      "многошаговый проект",
+      "план задач",
+      "дневник проекта",
+      "сжатие дневника"
+    ],
+    "paths": [],
+    "harness_class": "static",
+    "component": "core"
+  },
+  {
+    "name": "readable-docs",
+    "description": "Текст для читателя (отчёт, README: docx, pdf, md): списки до 30-40%, дефис вместо тире и стрелок, простой язык, перепроверка файла; разметка языка в docx, чтобы Word не подчёркивал верные слова; оформление отчёта в docx: красная строка 1,25 см, пустые строки, формулы Word. Фразы: «упрости», «перепиши проще», «убери канцелярит», «убери тире», «проверь текст», «Word подчёркивает красным», «оформи отчёт». English: writing/checking reader-facing docs; report docx; Word underlines words.",
+    "triggers": [
+      "текст для людей",
+      "отчёт docx",
+      "вычитка",
+      "оформление документа"
+    ],
+    "paths": [],
+    "harness_class": "static",
+    "component": "core"
+  },
+  {
+    "name": "session-error-audit",
+    "description": "Аудит ошибок сессии DSH: скрипты находят в журналах (основная сессия и подагенты) каждый упавший вызов инструмента, отделяют настоящие сбои от шума и ожидаемых проверок, группируют по причине, сверяют с записями (AGENTS.md, журналы, навыки) и показывают, что чинить у источника. Use once per stage, after a big task or workflow. Фразы: «аудит ошибок», «почему агенты повторяют ошибки», «сколько вызовов упало», «сравни с прошлым аудитом».",
+    "triggers": [
+      "аудит ошибок сессии",
+      "упавшие вызовы инструментов",
+      "журналы DSH",
+      "уроки"
+    ],
+    "paths": [],
+    "harness_class": "static",
+    "component": "core"
+  },
+  {
+    "name": "sinytra-connector-server-patch",
+    "description": "Серверный патч Fabric-мода под NeoForge через Sinytra Connector: ITransformationService/ITransformer (не ILaunchPluginService), замена миксинов после ремапа, accessor по эразу, новые классы GAME-ресурсом, без патча кэша. Триггеры: «мод не работает на сервере через Connector», «InvalidInjectionException descriptor», «InvalidAccessorException», «No candidates were found matching», «Mixin apply failed», «client_only патч», Connector server patch.",
+    "triggers": [
+      "Fabric-мод на NeoForge",
+      "Connector",
+      "ITransformer",
+      "DSBG"
+    ],
+    "paths": [],
+    "harness_class": "dev-run",
+    "component": "minecraft"
+  },
+  {
+    "name": "skill-forge",
+    "description": "Обретение и улучшение навыков из опыта: найти готовый навык или сначала сделать задачу, вести журнал анализа, исследования, разработки и тестов, затем собрать, проверить и предложить SKILL.md. Use when no installed skill covers the task, when a procedure repeats, or when an existing skill misfires. Фразы: «научись», «сделай из этого скилл», «запомни как навык», «оформи навык», «улучши скилл».",
+    "triggers": [
+      "новый навык из опыта",
+      "улучшение навыка",
+      "гейт качества навыка"
+    ],
+    "paths": [],
+    "harness_class": "static",
+    "component": "core"
+  },
+  {
+    "name": "test-mutations",
+    "description": "Доказать, что автотест или проверка ловит то, что обещает: прогон на старом коде, серия мутаций (одна правка в проверяемом файле, заранее названная строка, база на тех же аргументах, засчитывается только новое красное, исходник восстанавливается), признаки слепой проверки, что делать с мутацией, которая не покраснела. Use before reporting a check green. Фразы: «тест всегда зелёный», «докажи тест», «мутации», «проверка слепая».",
+    "triggers": [
+      "проверка ловит обещанное",
+      "красная мутация",
+      "соглашение о харнессах"
+    ],
+    "paths": [],
+    "harness_class": "static",
+    "component": "core"
+  },
+  {
+    "name": "tps-optimization-neoforge",
+    "description": "Лаги в NeoForge 1.21.1 модпаке, особенно с KubeJS 2101 и толпами мобов (зомби/орды, Lost Cities, In Control, Enhanced AI): падение TPS, «Can't keep up», пики MSPT, фризы, просадки FPS. Метод: замер spark (сервер и клиент), логи, потом правка скриптов, модов и миксинов, конфигов. Триггеры: «лаги», «тпс упал», «фризы», «фпс просел», «тормозит в городе / на орде», «оптимизация», «разбери профиль», «спарк», «зависает при выходе», spark link, «сервер ждёт чанки», «дыры в лодах», «прогрузка зависла».",
+    "triggers": [
+      "лаги сервера",
+      "spark",
+      "TPS",
+      "отчёт до/после"
+    ],
+    "paths": [
+      "**/spark/**"
+    ],
+    "harness_class": "static",
+    "component": "minecraft"
+  },
+  {
+    "name": "windows-shell-dev",
+    "description": "Author, debug, and extend large Windows batch/cmd scripts (.bat, .cmd) with embedded PowerShell: menu tools, tweakers, ADB/registry front-ends, installers. Use for a sizable .cmd/.bat, a batch project zip, delayed expansion, goto/label bugs, CRLF-safe edits, embedded PowerShell one-liners, or a PowerShell test harness - even «fix my script», «debug my .bat», «add a feature to my tool». Bundled scripts for static analysis, byte-safe editing, and real-parser validation.",
+    "triggers": [
+      ".bat/.cmd",
+      "большие bat-скрипты",
+      "встроенный PowerShell",
+      "delayed expansion",
+      "метки goto"
+    ],
+    "paths": [],
+    "harness_class": "windows",
+    "component": "core"
+  },
+  {
+    "name": "windows-shell-dsh",
+    "description": "Как агенту DSH на Windows не ломать команды: pwsh это Windows PowerShell 5.1, а python и JDK родные. Ловушки: нет &&, cd не сохраняется, > пишет UTF-16, BOM и Get-Content, коды выхода врут, cp1251 в python, python3-заглушка, JAVA_HOME, лимит 32 тыс. знаков, песочница. Метод: проба окружения, скрипт в файл, пути C:/, проверка по выводу. Use at project start on Windows. Фразы: «кракозябры», «class not found», «не та версия Java».",
+    "triggers": [
+      "DSH Windows shell",
+      "PowerShell 5.1",
+      "pwsh",
+      "python.exe",
+      "JDK",
+      "кодировки",
+      "коды выхода"
+    ],
+    "paths": [],
+    "harness_class": "static",
+    "component": "core"
+  }
+]

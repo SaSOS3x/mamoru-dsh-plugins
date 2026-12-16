@@ -72,8 +72,9 @@ the package provider, but the duplication is still confusing).
 | `lib/index.js` | aggregate `mamoru-skills` plugin for old profiles: registers both components |
 | `skills/core/`, `skills/minecraft/` | the DSH versions of the skills, split by component and packed whole |
 | `skills/mcp/mamoru-guide/` | the local entry skill of the Mamoru MCP mode: teaches calling `mcp__mamoru__*` |
+| `server/` | bundled MCP server: `main.py`, `catalog.json`, `agents/deepseek.json`, `requirements.txt`, test `tests/smoke_mcp.py` |
 
-The package has no dependencies: the provider uses Node built-ins only, so a Git install pulls
+The package has no npm dependencies: the provider uses Node built-ins only, so a Git install pulls
 nothing from the registry.
 
 ## Modes and components
@@ -95,34 +96,32 @@ Enable the modes in Plugins → `mamoru-dsh-plugins` (new rows are off by defaul
 
 ### Mamoru MCP mode
 
-The preset mounts `@deepseek-ai/dsh-mcp-client` with `serverName: mamoru` (stdio, `python
-<mamoru-qwen-plugins>/server/main.py`) and a single local skill, `mamoru-guide`.
-The DSH skill version lives separately in `skills/core` and `skills/minecraft` (19 skills:
-`windows-shell-dsh`, `windows-shell-dev`, `session-error-audit`, `port-from-1182-pack`, and the
-same-name ones shared with Qwen). The server receives it through `MAMORU_DSH_SKILLS` (the preset
-passes the `skills` path of the installed package; `deepseek.json` -> `skills_source`) and serves
-only that version: `mcp__mamoru__catalog(agent="deepseek")` → 19 DSH catalog entries,
-`mcp__mamoru__get_skill(name, agent="deepseek")` → its `SKILL.md` verbatim,
-`mcp__mamoru__get_reference(..., agent="deepseek")` → its reference. A call without `agent` or
-with `agent="qwen"` returns the Qwen version from `server/skills` (16 skills, name
-`windows-shell`). The domain tools (`kubejs_lint`, `check_layout`, `journal_lint`, ...) run the
-shared server scripts from the Qwen skill set. Every one of the 19 DSH skills now has its own
-`scripts/harness.py` and a `## Harness` section (`static`, `windows`, `dev-run`, `external`),
-so `mcp__mamoru__run_harness(skill, agent="deepseek")` runs the DSH harness. `exit 0` = verified,
-`1` = failure, `2` = environment not ready (JDK/Gradle/Minecraft or browser MCP).
-`--mutate`/`mutate=True` makes every harness go red (exit 1).
+The preset mounts `@deepseek-ai/dsh-mcp-client` with `serverName: mamoru` (stdio) and runs the
+**bundled server of this same package**: `python <mamoru-dsh-plugins>/server/main.py`. The only
+local skill in the mode is the `mamoru-guide` entry skill (`skills/mcp/mamoru-guide/`). The
+server reads the DSH skill version from this repository's `skills/core` and `skills/minecraft`
+(19 skills: `windows-shell-dsh`, `windows-shell-dev`, `session-error-audit`,
+`port-from-1182-pack`, and the same-name ones shared with Qwen) via
+`server/agents/deepseek.json` -> `skills_source: skills`. The server catalog is
+`server/catalog.json` (19 entries). There is no runtime dependency on `mamoru-qwen-plugins`:
+this is a separate DSH copy of the server.
+
+In DSH the tools appear as `mcp__mamoru__catalog`, `mcp__mamoru__get_skill`, and so on. The
+default agent of this server is `deepseek`, so `mcp__mamoru__catalog()` and
+`mcp__mamoru__get_skill(name)` already return the DSH version. Explicit `agent="deepseek"` is
+accepted too; the Qwen profile does not exist in this server. `run_harness(skill, mutate=True)`
+runs the DSH skill's `scripts/harness.py`: all 19 skills have a `## Harness` section and a class
+`static`, `windows`, `dev-run`, or `external`. `exit 0` = verified, `1` = failure, `2` =
+environment not ready (JDK/Gradle/Minecraft or browser MCP); `mutate=True` gives a red mutation.
 
 Requirements:
 
-1. Python 3.11+ and `python -m pip install -r requirements.txt` from the `mamoru-qwen-plugins`
-   clone (`mcp[cli]>=1,<2`; mcp 2.x is incompatible).
-2. A `mamoru-qwen-plugins` clone next to the installed `mamoru-dsh-plugins` package (a sibling
-   folder), or its path in the `MAMORU_QWEN_PLUGINS` environment variable. For a Git-installed
-   package the sibling is `<profile>/node_modules/mamoru-qwen-plugins`; a junction to a separate
-   clone works:
-   `cmd /c mklink /J "%USERPROFILE%\.dsh\profiles\desktop\node_modules\mamoru-qwen-plugins"
-   "C:\Users\Alexandr\Desktop\repos\mamoru-qwen-plugins"`.
-3. Restart DSH after changing the path/variable and pick the mode for a new task.
+1. Python 3.11+ and `python -m pip install -r server/requirements.txt` from the installed
+   `mamoru-dsh-plugins` package (`mcp[cli]>=1,<2`; mcp 2.x is incompatible). On this PC:
+   `python -m pip install -r "C:\Users\Alexandr\.dsh\profiles\desktop\node_modules\mamoru-dsh-plugins\server\requirements.txt"`.
+2. No `mamoru-qwen-plugins` clone or junction is needed anymore. The server, catalog, and
+   skills live inside `mamoru-dsh-plugins` and are included in the npm package `files`.
+3. Restart DSH after updating the plugin and pick the mode for a new task.
 
 Skill version sync: `mamoru-qwen-plugins` contains `sync_skills.py`.
 `python sync_skills.py status` shows which DSH and Qwen files are identical, differ, or exist on
@@ -134,12 +133,14 @@ adaptation (`copy` requires `--force` for it). Name map: Qwen `windows-shell` = 
 is the former DSH `port-from-1182-pack`; DSH `session-error-audit` is `archive/session-error-audit`
 in Qwen. Each environment has its own `mamoru-guide` and its own `scripts/harness.py`: DSH
 harnesses check the DSH text/PowerShell 5.1, Qwen harnesses check the Qwen text/cmd.exe.
+`server/` is a copy of `mamoru-qwen-plugins/server/`; server changes are ported here manually
+with DSH bindings.
 
 The MCP row sets `toolCallTimeoutMs: 660000`: `run_harness` with `mutate=true` may run for minutes,
 and the MCP client's 60 s default would cut it off. If the server fails to start,
 `failOnStartupError: true` makes preset activation fail instead of silently giving a mode without
 skills. DSH does not support MCP prompts (`/mamoru_<name>`) — use the server's tools; the
-`mamoru://...` resources return the Qwen version, so DSH uses `get_skill(name, agent="deepseek")`.
+`mamoru://...` resources return the DSH version from this repository.
 
 Compatibility: DSH 0.2.2 dropped the `@deepseek-ai/dsh-tool-subagent-control/list-agents` subpath;
 child discovery now ships inside `dsh-tool-subagent-control`. 1.2.1 removes that row from both

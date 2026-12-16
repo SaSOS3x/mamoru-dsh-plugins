@@ -32,3 +32,9 @@ mamoru-dsh-plugins, изменения синхронизируются межд
 Почему: 2026-12-16 написаны DSH-харнессы для core и minecraft; прежняя пометка «харнессов пока нет» устарела.
 Проверено: все 19 baseline-харнессов проходят статику (static/windows exit 0, dev-run/external exit 2 по среде), все 19 --mutate exit 1; check_skills.py проверяет наличие harness.py и формат ## Harness.
 
+## 2026-12-16 | Сервер встроен в плагин, агент по умолчанию deepseek
+
+Что: проводник обновлён под локальный MCP-сервер server/main.py этого пакета: catalog() и get_skill(name) по умолчанию отдают DSH-версию; agent="deepseek" — default, Qwen-профиля в сервере нет. Доменные скрипты берутся из папок DSH-навыков (env_probe -> windows-shell-dsh, analyze_batch -> windows-shell-dev), задан путь skills_source=skills. Внешний mamoru-qwen-plugins для работы режима больше не нужен.
+Почему: 2026-12-16 пользователь попросил перенести копию сервера в mamoru-dsh-plugins, чтобы плагин был самодостаточным и сразу работал с DSH-навыками.
+Проверено: server/tests/smoke_mcp.py --with-harness --with-domain -> все проверки ok; check_patch.mjs — args[0] = этот пакет/server/main.py, MAMORU_*-путей на qwen нет.
+

@@ -1,0 +1,81 @@
+{
+  "agent": "deepseek",
+  "status": "active",
+  "display_name": "DeepSeek Harness (DSH)",
+  "shell": "pwsh (Windows PowerShell 5.1) на Windows; bash на других ОС",
+  "skills_source": {
+    "env": "MAMORU_DSH_SKILLS",
+    "default": "skills",
+    "layout": "components",
+    "components": [
+      "core",
+      "minecraft"
+    ],
+    "note": "DSH-версия навыков живёт в этом же репозитории: skills/<component>/<name>/SKILL.md. Режим Mamoru MCP запускает server/main.py этого пакета; локальный проводник режима — skills/mcp/mamoru-guide, в каталог сервера не входит."
+  },
+  "catalog_extra": {
+    "windows-shell-dsh": {
+      "triggers": [
+        "DSH Windows shell",
+        "PowerShell 5.1",
+        "pwsh",
+        "python.exe",
+        "JDK",
+        "кодировки",
+        "коды выхода"
+      ],
+      "paths": [],
+      "harness_class": "static"
+    },
+    "windows-shell-dev": {
+      "triggers": [
+        ".bat/.cmd",
+        "большие bat-скрипты",
+        "встроенный PowerShell",
+        "delayed expansion",
+        "метки goto"
+      ],
+      "paths": [],
+      "harness_class": "windows"
+    },
+    "session-error-audit": {
+      "triggers": [
+        "аудит ошибок сессии",
+        "упавшие вызовы инструментов",
+        "журналы DSH",
+        "уроки"
+      ],
+      "paths": [],
+      "harness_class": "static"
+    },
+    "port-from-1182-pack": {
+      "triggers": [
+        "перенос из 1.18.2",
+        "контент только в 1.18.2",
+        "port-from-1182"
+      ],
+      "paths": [],
+      "harness_class": "static"
+    }
+  },
+  "invocation": {
+    "catalog": "mcp__mamoru__catalog(agent=\"deepseek\") — 19 навыков DSH из mamoru-dsh-plugins",
+    "tools": "catalog() -> get_skill(name) -> доменные tools -> run_harness(skill): по умолчанию agent=deepseek, DSH-версия этого репозитория",
+    "guide": "mamoru-guide — локальный навык режима Mamoru MCP в mamoru-dsh-plugins (skills/mcp/mamoru-guide/SKILL.md); загружается инструментом skill mamoru-guide",
+    "native_skill_tool": "skill <name> — только для навыков, установленных в DSH локально; в режиме Mamoru MCP локально установлен только mamoru-guide",
+    "resources": "DSH MCP-клиент читает ресурсы mamoru://... через свои mcp-resources tools; промпты MCP-сервера DSH не поддерживает"
+  },
+  "models": {
+    "provider": "deepseek-account",
+    "cheap_fast": "deepseek-flash",
+    "strong": "deepseek-v4-pro",
+    "reasoning_effort": [
+      "off",
+      "low",
+      "high",
+      "max"
+    ],
+    "rule": "Готовый путь и ошибку легко заметить — deepseek-flash; нет готового пути или ошибку трудно заметить — deepseek-v4-pro. Усилие — off/low/high/max."
+  },
+  "notes": "Активный профиль DSH. Сервер mamoru — локальная копия сервера mamoru-qwen-plugins в mamoru-dsh-plugins/server, привязанная к DSH-навыкам этого репозитория (skills/core и skills/minecraft, 19 навыков). Qwen-версия и её сервер живут отдельно в mamoru-qwen-plugins; изменения навыков синхронизируются через sync_skills.py из mamoru-qwen-plugins. run_harness(skill) запускает scripts/harness.py DSH-навыка; mutate=True даёт mutation_red."
+}
