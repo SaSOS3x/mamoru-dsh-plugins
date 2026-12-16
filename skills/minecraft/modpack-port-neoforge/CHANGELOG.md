@@ -46,3 +46,9 @@ Chunks Fade In 3.0.26 сломал DH 3.3.3 и SSAO DH 3.3.2 (два запус�
 Что: навык перенесён в mamoru-dsh-plugins, фронтматтер под DSH (name + description до 500 знаков), пути скриптов относительные, команды оболочки под Windows PowerShell 5.1. Блок сборки переведён на `powershell` (продолжение строки обратной кавычкой вместо `\`), шаг 6 «Working loop» переписан под 5.1 (`&&`, `||` и тернарник `? :` - ошибка разбора, `2>&1` - NativeCommandError, `python -X utf8` или `$env:PYTHONIOENCODING='utf-8'` вместо bash-присваивания), «same plugin» и «Cowork cloud» заменены на репозиторий и облачную песочницу.
 Почему: DSH не понимает .claude-plugin и CLAUDE_SKILL_DIR, дерево навыков плоское.
 Проверено: python check_skills.py (после порта всех навыков).
+
+## 2026-12-16 | DSH-харнесс (static) и синхронизация
+
+Что: добавлен `scripts/harness.py` DSH-версии (адаптирован из Qwen-версии под DSH-текст и PowerShell 5.1), секция ## Harness в SKILL.md; синхронизированы общие скрипты, тесты и фикстуры из Qwen-версии порта; где нужно, проверки прозы переписаны под DSH-редакцию.
+Почему: у DSH-версии навыков должен быть собственный проверяемый харнесс, а не только Qwen-версия; синхронизация изменений между средами ведётся через sync_skills.py.
+Проверено: `python scripts/harness.py` -> exit 0, `python scripts/harness.py --mutate` -> exit 1 (красная мутация).

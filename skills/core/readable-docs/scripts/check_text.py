@@ -19,6 +19,7 @@ DASH = {'—': 'длинное тире', '–': 'среднее тире', '‒
 DASH_RE = re.compile('[‒-―]|(?<=\\s)-{2,3}(?=\\s)')
 # стрелки-символы: блоки Arrows, Supplemental Arrows-A/B, стрелки Dingbats и Miscellaneous Symbols and Arrows
 ARROW_RE = re.compile('[\u2190-\u21ff\u27f0-\u27ff\u2900-\u297f\u2794-\u27af\u2b00-\u2b11\u2b60-\u2b6f\u2b95]')
+TEXT_ARROW_RE = re.compile(r'-{1,2}>|<-{1,2}')  # стрелка набором: «->», «<-» (с 2026-12-11 не используется)
 BULLET = re.compile('^\\s*(?:[-*+•·▪●‣–—]\\s+|\\(?\\d{1,3}[.)]\\s+|[a-zа-яё]\\)\\s+)')
 LABEL = re.compile(r'^\s*\*\*[^*\n]{1,60}\*\*\s*[:.\-]|^\s*\*\*[^*\n]{1,60}[:.]\*\*')
 SENT = re.compile('(?<=[.!?…])\\s+(?=[A-ZА-ЯЁ«"(\\d])')
@@ -159,6 +160,7 @@ def main():
         t = re.sub(r'`[^`]*`', ' ', t)  # код внутри строки не трогаем
         dashes += [(DASH.get(m.group(), 'двойной дефис'), t[max(0, m.start() - 30):m.end() + 30].strip()) for m in DASH_RE.finditer(t)]
         arrows += [(m.group(), t[max(0, m.start() - 30):m.end() + 30].strip()) for m in ARROW_RE.finditer(t)]
+        arrows += [(m.group(), t[max(0, m.start() - 30):m.end() + 30].strip()) for m in TEXT_ARROW_RE.finditer(t)]
     sents = [s for _, t in body for s in SENT.split(t) if s.strip()]
     longs = sorted((s for s in sents if words(s) > max_sent), key=words, reverse=True)
     text = ' '.join(t for _, t in body)
@@ -169,9 +171,10 @@ def main():
     print(f'Длинные тире и их замены: {len(dashes)}' + ('  <-- УБРАТЬ' if dashes else ''))
     for name, ctx in dashes[:15]:
         print(f'   {name}: ...{ctx}...')
-    print(f'Стрелки-символы: {len(arrows)}' + ('  <-- ЗАМЕНИТЬ на ->' if arrows else ''))
+    print(f'Стрелки (знаки и запись «->»): {len(arrows)}' + ('  <-- ЗАМЕНИТЬ на дефис' if arrows else ''))
     for ch, ctx in arrows[:15]:
-        print(f'   {ch} (U+{ord(ch):04X}): ...{ctx}...')
+        code = f' (U+{ord(ch):04X})' if len(ch) == 1 else ''
+        print(f'   {ch}{code}: ...{ctx}...')
     print(f'Предложений: {len(sents)}, длиннее {max_sent} слов: {len(longs)}')
     for s in longs[:5]:
         print(f'   [{words(s)} слов] {s[:110]}...')

@@ -5,6 +5,8 @@
 
 Что проверяется в основной части (от первого заголовка первого уровня до конца):
   - пункты списков: отступ первой строки 1,25 см (709 twips), левый отступ 0, без выступа;
+  - заголовки первого уровня после первого: красная строка 1,25 см и шрифт Times New Roman;
+  - текст в ячейках таблиц: шрифт Times New Roman, кегль 11 пт (--font, --table-size);
   - рисунок с подписью, листинг и таблица отделены пустой строкой сверху и снизу;
   - перед заголовком первого уровня пустая строка (кроме заголовка с новой страницы);
   - пустые строки одиночные, с интервалом как у текста (1,5) и без интервалов перед и после;
@@ -13,7 +15,8 @@
     нет фрагментов с подстрочным или надстрочным начертанием вне формул, символов-индексов (₁, ²)
     и текста вида «R(6) = 37», «t(i, j)» (это проверяется и в ячейках таблиц).
 Титульный лист (всё до первого заголовка) не проверяется. Отступы и пустые строки в ячейках таблиц не проверяются.
-Код возврата: 0 - нарушений нет, 1 - есть нарушения, 2 - сбой (нет файла, битый docx, нет lxml).
+Код возврата: 0 - нарушений нет, 1 - есть нарушения, 2 - сбой (нет файла, битый docx).
+Работает с lxml, а без него - на stdlib xml.etree.
 """
 import argparse
 import re
@@ -26,9 +29,13 @@ except Exception:
     pass
 try:
     from lxml import etree
-except ImportError:
-    print('Нужен пакет lxml: pip install lxml')
-    sys.exit(2)
+    _LXML = True
+except ImportError:  # stdlib-фолбэк: lxml не обязателен
+    import xml.etree.ElementTree as etree
+    _LXML = False
+
+_XML_ERRORS = (OSError, KeyError, zipfile.BadZipFile,
+               etree.XMLSyntaxError if _LXML else etree.ParseError)
 
 W = 'http://schemas.openxmlformats.org/wordprocessingml/2006/main'
 M = 'http://schemas.openxmlformats.org/officeDocument/2006/math'
@@ -56,10 +63,37 @@ def wv(el, attr='val'):
     return None if el is None else el.get(q(attr))
 
 
+def _iter(el, *tags):
+    """Обход в порядке документа по нескольким тегам: lxml умеет, ElementTree - нет."""
+    if _LXML:
+        return el.iter(*tags)
+    want = set(tags)
+
+    def walk(n):
+        if n.tag in want:
+            yield n
+        for c in n:
+            yield from walk(c)
+
+    return walk(el)
+
+
+_PARENTS = {}
+
+
+def _index_parents(root):
+    _PARENTS.clear()
+    for p in root.iter():
+        for c in p:
+            _PARENTS[id(c)] = p
+
+
 class Doc:
     def __init__(self, path):
         z = zipfile.ZipFile(path)
-        self.body = etree.fromstring(z.read('word/document.xml')).find(q('body'))
+        root = etree.fromstring(z.read('word/document.xml'))
+        _index_parents(root)
+        self.body = root.find(q('body'))
         names = set(z.namelist())
         self.styles = etree.fromstring(z.read('word/styles.xml')) if 'word/styles.xml' in names else None
         self.numbering = etree.fromstring(z.read('word/numbering.xml')) if 'word/numbering.xml' in names else None
@@ -156,12 +190,49 @@ def has_page_break(p):
 def is_blank(p):
     """Пустая строка: нет текста, разрыва страницы, рисунка и формулы Word (текст формулы лежит в m:t, а не в w:t)."""
     return (not text_of(p).strip() and not has_page_break(p)
-            and next(p.iter(q('drawing'), q('pict'), q('object'), f'{{{M}}}oMath'), None) is None)
+            and next(_iter(p, q('drawing'), q('pict'), q('object'), f'{{{M}}}oMath'), None) is None)
 
 
 def run_font(r):
     f = r.find(f'{q("rPr")}/{q("rFonts")}')
     return (wv(f, 'ascii') or wv(f, 'hAnsi') or '').lower() if f is not None else ''
+
+
+def eff_run(doc, r, p):
+    """Эффективные шрифт и кегль фрагмента: прямое rPr, затем стиль абзаца (от конкретного
+    к базовому), затем docDefaults. Кегль в half-points (22 = 11 пт)."""
+    font = size = None
+    rpr = r.find(q('rPr'))
+    if rpr is not None:
+        f = rpr.find(q('rFonts'))
+        if f is not None:
+            font = (wv(f, 'ascii') or wv(f, 'hAnsi') or '').lower() or None
+        sz = rpr.find(q('sz'))
+        if sz is not None:
+            size = wv(sz)
+    for s in reversed(doc.ppr_layers(p)[2]):
+        srpr = s.find(q('rPr'))
+        if srpr is None:
+            continue
+        if font is None:
+            f = srpr.find(q('rFonts'))
+            if f is not None:
+                font = (wv(f, 'ascii') or wv(f, 'hAnsi') or '').lower() or None
+        if size is None:
+            sz = srpr.find(q('sz'))
+            if sz is not None:
+                size = wv(sz)
+    dd = doc.doc_defaults('rPr')
+    if dd is not None:
+        if font is None:
+            f = dd.find(q('rFonts'))
+            if f is not None:
+                font = (wv(f, 'ascii') or wv(f, 'hAnsi') or '').lower() or None
+        if size is None:
+            sz = dd.find(q('sz'))
+            if sz is not None:
+                size = wv(sz)
+    return font, size
 
 
 def is_code(p, chain):
@@ -177,13 +248,20 @@ def is_code(p, chain):
 
 
 def in_math(el):
-    return any(a.tag.startswith('{%s}' % M) for a in el.iterancestors())
+    if _LXML:
+        return any(a.tag.startswith('{%s}' % M) for a in el.iterancestors())
+    a = _PARENTS.get(id(el))
+    while a is not None:
+        if a.tag.startswith('{%s}' % M):
+            return True
+        a = _PARENTS.get(id(a))
+    return False
 
 
 def plain_text(p):
     """Текст абзаца без формул Word; неразрывный дефис считается дефисом, мягкий перенос пропускается."""
     out = []
-    for n in p.iter(q('t'), q('noBreakHyphen'), q('tab')):
+    for n in _iter(p, q('t'), q('noBreakHyphen'), q('tab')):
         if in_math(n):
             continue
         out.append(n.text or '' if n.tag == q('t') else '-' if n.tag == q('noBreakHyphen') else ' ')
@@ -195,10 +273,13 @@ def main():
     ap.add_argument('docx')
     ap.add_argument('--indent', type=int, default=709, help='отступ первой строки, twips (709 = 1,25 см)')
     ap.add_argument('--line', type=int, default=360, help='межстрочный интервал текста, 240 = 1,0, 360 = 1,5')
+    ap.add_argument('--font', default='times new roman', help='шрифт заголовков после первого и таблиц (по умолчанию Times New Roman)')
+    ap.add_argument('--table-size', type=int, default=22, help='кегль текста в таблицах, half-points (22 = 11 пт)')
     args = ap.parse_args()
+    args.font = args.font.lower()
     try:
         doc = Doc(args.docx)
-    except (OSError, KeyError, zipfile.BadZipFile, etree.XMLSyntaxError) as e:
+    except _XML_ERRORS as e:
         print(f'Не удалось прочитать {args.docx}: {e}')
         sys.exit(2)
 
@@ -222,12 +303,13 @@ def main():
                 'ilvl': wv(lvl, 'ilvl') if lvl is not None else None, 'ind': ind, 'sp': sp,
                 'h1': outline == '0', 'page_before': page_before, 'page_break': has_page_break(el),
                 'sect': el.find(f'{q("pPr")}/{q("sectPr")}') is not None,
-                'drawing': next(el.iter(q('drawing'), q('pict')), None) is not None,
+                'drawing': next(_iter(el, q('drawing'), q('pict')), None) is not None,
                 'code': is_code(el, chain),
             })
             if items[-1]['code']:
                 items[-1]['blank'] = False
     start = next((i for i, it in enumerate(items) if it['kind'] == 'p' and it['h1']), 0)
+    title = items[:start]
     items = items[start:]
     for i in range(1, len(items) - 1):  # пустая строка внутри листинга - строка кода
         if items[i].get('blank') and items[i - 1].get('code') and items[i + 1].get('code'):
@@ -247,6 +329,21 @@ def main():
         while k > 0 and not items[k].get('text'):  # у пустой строки пример - текст перед ней
             k -= 1
         problems.setdefault(key, []).append((items[k].get('text') or '')[:60])
+
+    # Титульный лист: отбивки пустыми строками, а не интервалами; шапка из шаблона - исключение.
+    exempt = 0
+    for i, it in enumerate(title):
+        if it['kind'] == 'p' and 'кафедра' in (it.get('text') or '').lower():
+            exempt = i + 1
+    if exempt == 0:
+        exempt = min(6, len(title))
+    for it in title[exempt:]:
+        if it['kind'] != 'p' or it['blank']:
+            continue
+        sp = it['sp']
+        if any(int(sp.get(k, 0)) for k in ('before', 'after', 'beforeLines', 'afterLines')):
+            problems.setdefault('интервал перед или после абзаца на титульном листе (отбивки делают пустые строки)', []).append(
+                (it.get('text') or '')[:60])
 
     # Блоки: рисунок с подписью, таблица с подписью, листинг с подписью
     blocks = []
@@ -290,6 +387,19 @@ def main():
             bad('нет пустой строки перед заголовком первого уровня', it)
         if it['h1'] and it['page_before'] and i > 0 and items[i - 1].get('blank'):
             bad('пустая строка перед заголовком с новой страницы (останется внизу прошлой страницы)', it)
+        if it['h1'] and i > 0:
+            # Заголовки после первого: красная строка и шрифт (ГОСТ, правка пользователя 2026-12-13).
+            ind = it['ind']
+            first = int(ind.get('firstLine', 0))
+            hanging = int(ind.get('hanging', 0))
+            if hanging or abs(first - args.indent) > 10:
+                bad(f'заголовок после первого: нет красной строки (первая строка {first}, выступ {hanging}, '
+                    f'нужно {args.indent}, 0)', it)
+            runs = [r for r in it['el'].iter(q('r')) if text_of(r).strip()]
+            if runs:
+                font, _ = eff_run(doc, runs[0], it['el'])
+                if font != args.font:
+                    bad(f'заголовок после первого: шрифт {font or "не задан"}, нужен {args.font}', it)
         if it['blank']:
             if i > 0 and items[i - 1].get('blank'):
                 bad('две пустые строки подряд', items[i - 1] if items[i - 1]['text'] else it)
@@ -342,8 +452,25 @@ def main():
                         text[max(0, m.start() - 20):m.end() + 25])
                     break
 
+    # Таблицы: шрифт и кегль текста в ячейках (по умолчанию Times New Roman 11 пт, ГОСТ,
+    # правка пользователя 2026-12-13). Отступы и пустые строки в ячейках не проверяются.
+    for el in main_els:
+        if el.tag != q('tbl'):
+            continue
+        for p in el.iter(q('p')):
+            for r in p.iter(q('r')):
+                txt = text_of(r).strip()
+                if not txt:
+                    continue
+                font, size = eff_run(doc, r, p)
+                if font != args.font:
+                    problems.setdefault(f'таблица: шрифт {font or "не задан"}, нужен {args.font}', []).append(txt[:60])
+                if size != str(args.table_size):
+                    disp = f'{int(size) / 2:g} пт' if size else 'не задан'
+                    problems.setdefault(f'таблица: кегль {disp}, нужен {args.table_size / 2:g} пт', []).append(txt[:60])
+
     total = sum(len(v) for v in problems.values())
-    print(f'Проверено элементов основной части: {len(items)}, блоков: {len(blocks)} '
+    print(f'Проверено элементов основной части: {len(items)}, титульных абзацев: {len(title)}, блоков: {len(blocks)} '
           f'(рисунков {sum(b[2] == "рисунок" for b in blocks)}, таблиц {sum(b[2] == "таблица" for b in blocks)}, '
           f'листингов {sum(b[2] == "листинг" for b in blocks)}), пунктов списков: {sum(1 for x in items if x.get("list"))}, '
           f'формул Word: {n_math}')

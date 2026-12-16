@@ -1,5 +1,5 @@
 ---
-name: "modpack-port-neoforge"
+name: modpack-port-neoforge
 description: "Порт модпака 1.20.1 Forge → 1.21.1 NeoForge: данные в data-мод jar, постройки и палитры Lost Cities, лут, теги, главы FTB Quests 2101, замена мода без версии 1.21.1, перенос конфигов, чтение latest.log и краша. Триггеры: «переносим главу», «собери jar», «пересобери дата-джар», «мир крашится», «краш при старте», «что с лутом», «квесты не грузятся», «нет блока в палитре», «мод обновился», port a chapter, rebuild data jar, missing block, loot table error, Invalid formatting in quest."
 ---
 
@@ -212,3 +212,11 @@ judges): only the S-13 passage (updating a mod that other mods patch), one task 
 previous text : this text 6:8 and 6:8, this text better; S-15 (launcher console) and S-38 (duplicate modId) were not tested. Limits:
 scripts named in the Toolchain are not shipped; the converter rules are specific to
 packs built on DCTweaks-style data, Lost Cities and FTB Quests.
+
+## Harness
+Доказывает: port_check и quest_lint ловят правила порта (Forge-остатки, plural-папки, legacy NBT, id квестов, &/§, namespace) на фикстурах; чистая->0, грязная->1, ошибка->2.
+Запуск: python scripts/harness.py [--mutate]   (из папки навыка)
+Ожидание: exit 0 = проверено; exit 1 = провал; exit 2 = среда не готова
+Класс: static
+Мутация: --mutate обязан покраснить хотя бы одну проверку
+Не покрывает: запуск игры/NeoForge, существование предмета в реестре (ground truth - дамп реестров), текст квеста, кончающийся на '{' (не отличим от compound), CRLF-рекомендацию.

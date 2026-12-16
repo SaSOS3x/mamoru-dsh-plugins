@@ -1,5 +1,5 @@
 ---
-name: "kubejs-neoforge-2101"
+name: kubejs-neoforge-2101
 description: "Скрипты KubeJS 2101 (NeoForge 1.21.1): ошибки JS→Java, перегрузки Rhino, Java.loadClass, переименованные методы, тайминг событий, рецепты (вкл. Create 6), JsonIO, офлайн-тесты Rhino. KubeJS 2101 scripts: number/overload crashes, renames, events. Триггеры: «скрипт не работает», «ошибка в скрипте», «кубик», CubeJS, «крафт через скрипт», «рецепт», Cannot find function, ambiguous, «после /reload», «перенеси скрипт», [KubeJS Server] errors, kubejs/startup_scripts, server_scripts, client_scripts."
 ---
 
@@ -235,3 +235,11 @@ skill portable (project paths and status removed, examples labelled).
 Limits: KubeJS 2101 / NeoForge 1.21.1 only; for 1.20.1 or 1.18.2 KubeJS the renames and the event table differ. Items marked
 "unverified" were tested offline only.
 History: CHANGELOG.md next to this file (what changed, when and why).
+
+## Harness
+Доказывает: kubejs_lint ловит ловушки 2101 из прозы на фикстурах (чистый/грязный) и краснеет от мутации.
+Запуск: python scripts/harness.py [--mutate]   (из папки навыка)
+Ожидание: exit 0 = проверено; exit 1 = провал; exit 2 = среда не готова
+Класс: dev-run
+Мутация: --mutate обязан покраснить хотя бы одну проверку
+Не покрывает: синтаксис JS (node --check), перегрузки/числа/тайминг на настоящем Rhino и в игре; полный офлайн-прогон требует JDK 21 + Rhino jar инстанса (в DSH не выполнялся).

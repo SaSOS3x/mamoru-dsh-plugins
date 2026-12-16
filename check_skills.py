@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """check_skills.py - проверка навыков этого репозитория перед коммитом.
 
-Раскладка: skills/<компонент>/<навык>/SKILL.md, компоненты - core и minecraft.
+Раскладка: skills/<компонент>/<навык>/SKILL.md, компоненты - core, minecraft и mcp
+(mcp - локальный навык-проводник режима Mamoru MCP).
 Проверки:
 1. Фронтматтер каждого SKILL.md: name в kebab-case и совпадает с папкой навыка,
    description не длиннее 500 знаков и одной строкой.
@@ -9,9 +10,11 @@
 3. Ссылки вида scripts/..., references/..., assets/... существуют рядом с навыком.
 4. У каждого навыка есть CHANGELOG.md.
 5. package.json: name/version, dsh.bundle.patch, main, files включают lib и skills,
-   exports содержат ./core и ./minecraft.
-6. cordis.patch.yml монтирует компоненты mamoru-core/mamoru-minecraft.
+   exports содержат ./core, ./minecraft и ./mcp.
+6. cordis.patch.yml монтирует компоненты mamoru-core/mamoru-minecraft/mamoru-mcp.
 7. Изменённый навык имеет новую запись в CHANGELOG.md (--no-git отключает).
+8. У навыков core/minecraft есть scripts/harness.py и секция ## Harness с классом
+   static | windows | dev-run | external (проводник mcp/harness не требует).
 
 Запуск: python check_skills.py [--no-git]
 """
@@ -23,9 +26,10 @@ import sys
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SKILLS = os.path.join(ROOT, 'skills')
-GROUPS = ('core', 'minecraft')
+GROUPS = ('core', 'minecraft', 'mcp')
 MAX_DESCRIPTION = 500
 NAME_RE = re.compile(r'^[a-z0-9]+(?:-[a-z0-9]+)*$')
+CLASSES = {'static', 'windows', 'dev-run', 'external'}
 PATH_RE = re.compile(r'(?<![\w/.-])((?:scripts|references|assets|tests|templates)/[A-Za-z0-9_.\-/]+)')
 BANNED = ['CLAUDE_SKILL_DIR', 'CLAUDE_PLUGIN_ROOT', '~/.claude', '.claude/skills', 'claude plugin']
 EXAMPLE_PATHS = {'tests/test_config.py'}
@@ -86,6 +90,20 @@ def check_skill(group, skill_name, folder):
             fail(f'{label}: ссылка на {rel}, файла нет')
     if not os.path.isfile(os.path.join(folder, 'CHANGELOG.md')):
         fail(f'{label}: нет CHANGELOG.md')
+    if group != 'mcp':
+        harness = os.path.join(folder, 'scripts', 'harness.py')
+        if not os.path.isfile(harness):
+            fail(f'{label}: нет scripts/harness.py')
+        hm = re.search(r'^## Harness\s*$(.*)', text, re.M | re.S)
+        if not hm:
+            fail(f'{label}: нет секции ## Harness')
+        else:
+            classes = re.search(r'^Класс:\s*(\S+)', hm.group(1), re.M)
+            if not classes or classes.group(1) not in CLASSES:
+                fail(f'{label}: в ## Harness нет валидного Класса')
+            for field in ('Доказывает', 'Запуск', 'Ожидание', 'Мутация', 'Не покрывает'):
+                if not re.search(r'^' + re.escape(field) + r':\s*\S', hm.group(1), re.M):
+                    fail(f'{label}: в ## Harness нет строки {field}:')
 
 
 def discover():
@@ -152,12 +170,12 @@ def check_package(skill_folders):
             fail('package.json: files не включают skills/ — установленный пакет будет без навыков')
         if 'lib' not in joined:
             fail('package.json: files не включают lib/ — установленный пакет будет без провайдера')
-        for sub in ('lib/core.js', 'lib/minecraft.js'):
+        for sub in ('lib/core.js', 'lib/minecraft.js', 'lib/mcp.js'):
             if not os.path.isfile(os.path.join(ROOT, sub)):
                 fail(f'{sub}: нет файла компонента')
 
     exports = manifest.get('exports') or {}
-    for sub, target in (('./core', './lib/core.js'), ('./minecraft', './lib/minecraft.js')):
+    for sub, target in (('./core', './lib/core.js'), ('./minecraft', './lib/minecraft.js'), ('./mcp', './lib/mcp.js')):
         if exports.get(sub) != target:
             fail(f'package.json: exports["{sub}"] должен быть "{target}"')
 
@@ -171,7 +189,7 @@ def check_package(skill_folders):
         package_name = manifest.get('name')
         if 'insert:' not in text:
             fail(f'{patch_file}: нет секции insert: (слой ничего не монтирует)')
-        for component in ('core', 'minecraft'):
+        for component in ('core', 'minecraft', 'mcp'):
             if f'{package_name}/{component}' not in text:
                 fail(f'{patch_file}: не монтирует компонент {package_name}/{component}')
     for folder in skill_folders:

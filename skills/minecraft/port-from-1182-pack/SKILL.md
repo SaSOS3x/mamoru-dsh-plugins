@@ -1,5 +1,5 @@
 ---
-name: "port-from-1182-pack"
+name: port-from-1182-pack
 description: "Порт контента из старого модпака 1.18.2 Forge в 1.21.1 NeoForge данными (пример: DeceasedCraft 5.5.5): постройки, палитры и стили Lost Cities 1.18, KubeJS 1802 (onEvent) → 2101, In Control / FX Control, armorsets, биомы BOP 1.18, измерения, noise settings, лут, порталы (Custom Portal API). Триггеры: «перенеси из старой сборки», «из 1.18.2», «пустоши», «измерение», «портал», «старый скрипт 1.18», «onEvent не работает», port from 1.18.2, old pack, wasteland, custom dimension json."
 ---
 
@@ -137,3 +137,11 @@ Created: 2026-10-12 (v34 second pass) from the DeceasedCraft port (wastelands 20
 `_port/HANDOFF.md`). Verified: rules above on MC 1.21.1 / NeoForge 21.1.250 / Lost Cities 8.4.x in Oct 2026; the reworked text has
 not been run by a clean-context agent. Limits: not for ports from 1.19-1.20 packs (use `modpack-port-neoforge`); no 1.18.2 jar was
 available, 1.18.2 behaviour comes from the old pack's files and memory.
+
+## Harness
+Доказывает: структура DSH-версии навыка про перенос 1.18.2 -> 1.21.1 (ключевые разделы и факты про onEvent/KubeJS/Lost Cities/порталы, связи с modpack-port-neoforge и kubejs-neoforge-2101 на месте); мутация копии SKILL.md обязана покраснеть.
+Запуск: python scripts/harness.py [--mutate]   (из папки навыка)
+Ожидание: exit 0 = проверено; exit 1 = провал; exit 2 = среда не готова
+Класс: static
+Мутация: --mutate портит КОПИЮ SKILL.md (убирает обязательный факт) - проверка обязана покраснеть
+Не покрывает: сам перенос реального мода 1.18.2, проверку jar-ов и запуск игры; факты из старых сборок не перемерялись.

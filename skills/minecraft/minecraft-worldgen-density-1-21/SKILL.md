@@ -1,5 +1,5 @@
 ---
-name: "minecraft-worldgen-density-1-21"
+name: minecraft-worldgen-density-1-21
 description: "Рельеф Minecraft 1.21.1 (NeoForge): обёртки density functions (offset, erosion, jaggedness), noise_settings, регионы TerraBlender, подгонка высот под Lost Cities, замер высот офлайн кодом игры. Триггеры: «слишком гористо», «сделай рельеф ровнее», «меньше гор», «города не влезают в рельеф», «больше такого-то биома», «высота земли», density function, noise settings, «замерь без запуска игры»."
 ---
 
@@ -80,3 +80,11 @@ go into a file, not inline (quotes and backslashes break inline); python / java 
 2. Load the final jar data through `RegistryDataLoader` and compare heights with the generator output (compare the CSV files, e.g. `Compare-Object` in PowerShell).
 3. State what is not verified: the mod loads in the game, the real Lost Cities result, other mods overriding the same functions.
 4. Tell the user: NEW world; where the weights / parameters are; how to read the log line of the mod.
+
+## Harness
+Доказывает: density_check ловит битые ссылки/самоссылки/диапазон/роутер на density-JSON фикстурах, формула высоты верна, мутация ссылки краснеет.
+Запуск: python scripts/harness.py [--mutate]   (из папки навыка)
+Ожидание: exit 0 = проверено; exit 1 = провал; exit 2 = среда не готова
+Класс: dev-run
+Мутация: --mutate обязан покраснить хотя бы одну проверку
+Не покрывает: реальные высоты/биомы из кода игры (RegistryDataLoader/getBaseHeight), регионы TerraBlender в рантайме, сверку с настоящими чанками; требует JDK 21 + libraries инстанса (в DSH не выполнялся).

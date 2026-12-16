@@ -1,5 +1,12 @@
 ---
 name: neoforge-client-hud
+paths:
+  - '**/client/**/hud/**'
+  - '**/client/**/gui/**'
+  - '**/client/**/screen/**'
+  - '**/client/**/render/**'
+  - '**/client/**/overlay/**'
+  - 'assets/**/textures/gui/**'
 description: "NeoForge 1.21.1 client HUD and its settings screen: keep the physical size at GUI x2 on x3/x4, four corners, whole-HUD/font/wave scales in a CLIENT ModConfigSpec, a persistent screen and a key binding, full-texture drawing without background, and client/server attachment sync that does not lock the UI. Triggers: HUD слишком большой на x3, настройки HUD, GUI scale, клиентский конфиг HUD, stale client state, лечение не нажимается."
 ---
 
@@ -149,3 +156,11 @@ Do not use this skill for server-only gameplay logic or for moving a feature bet
 Проверен: 2026-11-10, NeoForge 21.1.250 / Minecraft 1.21.1, скриншоты x2/x3 и четыре угла, 393 unit-теста limb-damage, `runLimbCheck` PASS, `mob-sweep` PASS. Слепые судьи: задача настроек 2/2 за навык; задача залипания после правки 2/1 за навык (третий судья разрешил раскол). Остаточные замечания: тест должен учитывать конец тика/следующий tracking update, а остановка записи должна публиковать очищенное значение. Навык установлен в `skills/minecraft/neoforge-client-hud`; журнал лежит в `skills-lab/neoforge-client-hud`.
 Границы: см. выше; не заменяет `neoforge-dev-experiments`, `neoforge-mod-configs`, `windows-shell-dsh`.
 История изменений: `CHANGELOG.md`.
+
+## Harness
+Доказывает: paths-гейт активирует навык только на клиентских путях рендера (positive/negative фикстуры), мутация client→server краснеет.
+Запуск: python scripts/harness.py [--mutate]   (из папки навыка)
+Ожидание: exit 0 = проверено; exit 1 = провал; exit 2 = среда не готова
+Класс: dev-run
+Мутация: --mutate обязан покраснить хотя бы одну проверку
+Не покрывает: реальные скриншоты HUD x2/x3, четыре угла, live-preview, client/server sync аттачментов и unit-тесты лечения; требует JDK 21 + Gradle + dev-клиент Minecraft (в DSH не выполнялся).

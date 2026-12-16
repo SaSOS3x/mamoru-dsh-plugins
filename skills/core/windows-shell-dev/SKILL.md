@@ -589,3 +589,11 @@ When wrapping up a batch project:
   for the feature. This is what lets the author trust the diff.
 - **Re-state validation.** Confirm the label count resolves and the analyzer is clean, so
   the user knows the structural invariants still hold.
+
+## Harness
+Доказывает: 12 регрессий analyze_batch/menuscan на фикстурах + analyze_batch и crlf_edit на чистых/грязных фикстурах + живые пробы cmd.exe (if/&, rem, caret в кавычках, поиск меток, errorlevel).
+Запуск: python scripts/harness.py [--mutate]   (из папки навыка)
+Ожидание: exit 0 = проверено; exit 1 = провал; exit 2 = среда не готова
+Класс: windows
+Мутация: --mutate портит КОПИЮ tests/callfall_regression.cmd (метка :orphan переименована) - регрессия обязана поймать
+Не покрывает: Validate-Embedded.ps1 (настоящий парсер PS) и extract_ps на живых проектах, интерактивные драйверы меню, гейт DCX neo, Linux-путь; калибровку анализатора на продакшен-скриптах.

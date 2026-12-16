@@ -1,5 +1,5 @@
 ---
-name: "neoforge-dev-experiments"
+name: neoforge-dev-experiments
 description: "Автотесты своего мода в dev-прогонах NeoForge 1.21.1 из Gradle (ModDevGradle): конфиг и папка на опыт, настройки папки до первого запуска, мир из кода, тур с RESULT PASS/FAIL, лимит на каждое ожидание, watchdog выхода, честные FPS/TPS. Триггеры: «dev-клиент из Gradle», «dev-сервер», «автотест», «тур», «опыт в игре», «поэтапно с тестами», runClient, «прогон висит», «зависло окно», «чёрный экран после выхода», «dev-сервер не закрылся», «замер в dev», Found unused register callbacks, Sodium в dev."
 ---
 
@@ -227,3 +227,11 @@ Section 9 and the new points of section 8 added 2026-10-27 from the Sengoku Jida
 plan in a TLauncher folder), 11:15.
 Limits: MC 1.21.1, NeoForge 21.1.250-21.1.264, ModDevGradle 2.0.148, Gradle 9.2.1; two projects.
 History: CHANGELOG.md next to this file (what changed, when and why).
+
+## Harness
+Доказывает: experiment_check ловит нарушения фабрики прогонов (run-конфиг, options.txt, watchdog, RESULT) на фикстурах, мутация pauseOnLostFocus краснеет.
+Запуск: python scripts/harness.py [--mutate]   (из папки навыка)
+Ожидание: exit 0 = проверено; exit 1 = провал; exit 2 = среда не готова
+Класс: dev-run
+Мутация: --mutate обязан покраснить хотя бы одну проверку
+Не покрывает: реальные Gradle dev-прогоны (runMyCheck, мир из кода, тур, сторож выхода, честные FPS/TPS), загрузку Sodium и автотест в папке игрока; требует JDK 21 + Gradle + Minecraft (в DSH не выполнялся).

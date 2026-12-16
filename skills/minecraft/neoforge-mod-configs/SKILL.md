@@ -1,5 +1,5 @@
 ---
-name: "neoforge-mod-configs"
+name: neoforge-mod-configs
 description: "Конфиги модов NeoForge 1.21.1: COMMON/CLIENT/SERVER/STARTUP *.toml, когда и где читаются, сидинг defaultconfigs, типы ModConfigSpec, значения из KubeJS, file watcher; проверенные факты Lost Cities, Lost Souls, The Hordes, BOP, TerraBlender, Distant Horizons. Триггеры: «конфиги не встали», «профиль не применился», «настройка не работает», «конфиг сбрасывается», «изменил toml, ничего не поменялось», «defaultconfigs не работает», config did not apply."
 ---
 
@@ -148,3 +148,11 @@ judges, this text better; the other blocks were not run by a test executor.
 Limits: NeoForge 21.1 / Minecraft 1.21.1 only (older Forge keeps SERVER configs per world; Forge-era `serverconfig` rules
 differ). The per-mod blocks are valid for the named versions only.
 History: CHANGELOG.md next to this file (what changed, when and why).
+
+## Harness
+Доказывает: config_probe верно разрешает победителя конфига (config/ vs defaultconfigs/ vs jar), сидинг, --key и exit 2 на фикстурах game_dir.
+Запуск: python scripts/harness.py [--mutate]   (из папки навыка)
+Ожидание: exit 0 = проверено; exit 1 = провал; exit 2 = среда не готова
+Класс: static
+Мутация: --mutate обязан покраснить хотя бы одну проверку
+Не покрывает: запуск игры/NeoForge, чтение кода мода, кастомные имена конфигов, внутриигровые GUI-перекрытия и кэши модов.

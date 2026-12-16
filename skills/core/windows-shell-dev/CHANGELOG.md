@@ -37,3 +37,9 @@ after unary operator '--'`), хотя текст обещал работу и в
 Что: навык перенесён в mamoru-dsh-plugins, фронтматтер под DSH (name + description до 500 знаков), пути скриптов относительные, команды оболочки под Windows PowerShell 5.1.
 Почему: DSH не понимает .claude-plugin и CLAUDE_SKILL_DIR, дерево навыков плоское.
 Проверено: python check_skills.py.
+
+## 2026-12-16 | DSH-харнесс (windows) и синхронизация
+
+Что: написан собственный `scripts/harness.py` для DSH-версии после разделения объединённого windows-shell на два навыка; секция ## Harness в SKILL.md; проверки/фикстуры скриптов свои.
+Почему: у DSH-версии навыков должен быть собственный проверяемый харнесс, а не только Qwen-версия; синхронизация изменений между средами ведётся через sync_skills.py.
+Проверено: `python scripts/harness.py` -> exit 0, `python scripts/harness.py --mutate` -> exit 1 (красная мутация).

@@ -1,8 +1,10 @@
 # Bundle layer of the mamoru-dsh-plugins package.
 #
-# Two agent presets ("modes") and their skill components:
+# Three agent presets ("modes") and their skill components:
 #   mamoru-work           - daily work, only the core skills (no Minecraft)
 #   mamoru-minecraft-work - Minecraft NeoForge work, core + minecraft skills
+#   mamoru-mcp            - skills served by the mamoru MCP server (mamoru-qwen-plugins);
+#                           locally only the mamoru-guide skill plus the stdio MCP client
 #
 # The presets mount their own skill providers, so a session sees only the component of the
 # selected mode. Shipped Standard/PTC/Minimal/Creator modes keep their own tools and do not
@@ -236,3 +238,131 @@
             name: mamoru-dsh-plugins/core
           - id: skills-minecraft
             name: mamoru-dsh-plugins/minecraft
+    - id: preset-mamoru-mcp
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: mamoru-mcp
+        name: Mamoru MCP
+        description: 'Mamoru skills through the mamoru MCP server: the local guide routes to get_skill(name, agent="deepseek") and the domain tools.'
+        order: 7
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: You are a coding agent powered by the {{model}} model.
+          - id: agent-instructions
+            name: '@deepseek-ai/dsh-agent-instructions'
+            config:
+              maxBytes: 65536
+          - id: time-context
+            name: '@deepseek-ai/dsh-time-context'
+          - id: tool-pwsh
+            name: '@deepseek-ai/dsh-tool-pwsh'
+          - id: tool-bash
+            name: '@deepseek-ai/dsh-tool-bash'
+            disabled: !!js process.platform === 'win32'
+          - id: tool-fs
+            name: '@deepseek-ai/dsh-tool-fs'
+          - id: tool-fs-search
+            name: '@deepseek-ai/dsh-tool-fs-search'
+            config:
+              sampleOverCapGlobResults: false
+          - id: tool-jobs
+            name: '@deepseek-ai/dsh-tool-jobs'
+          - id: tool-schedule
+            name: '@deepseek-ai/dsh-tool-schedule'
+          - id: skill-filesystem
+            name: '@deepseek-ai/dsh-skill-filesystem'
+          - id: tool-skill
+            name: '@deepseek-ai/dsh-tool-skill'
+          - id: command-goal
+            name: '@deepseek-ai/dsh-command-goal'
+          - id: tool-goal
+            name: '@deepseek-ai/dsh-tool-goal'
+          - id: planning
+            name: cordis:group
+            group: true
+            isolate:
+              planMode: true
+            config:
+              - id: plan-mode
+                name: '@deepseek-ai/dsh-plan-mode'
+                config:
+                  section: |
+                    You are in plan mode. Stay in plan mode until the user approves your plan through exit_plan_mode or switches the session mode. Imperative language to implement changes means plan the implementation, not execute it. A conversational agreement approves nothing; fold the confirmed decision into the plan and submit it through exit_plan_mode.
+
+                    Explore first with non-mutating reads and searches. Do not edit files, change configuration, commit, or carry out the plan. Resolve discoverable facts by inspection; use ask_user_question only for user-owned choices.
+
+                    Make the plan decision-complete: goal, success criteria, changes by subsystem, public API and data changes, edge cases, tests, acceptance criteria, assumptions. When ready, call exit_plan_mode with the complete plan markdown; it must be the only and final tool call of that response.
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+              toolResultPruner: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'
+              - id: tool-result-pruner
+                name: '@deepseek-ai/dsh-compaction-tool-result-pruner'
+                config:
+                  thresholdChars: 8192
+                  headChars: 4096
+                  tailChars: 1024
+          - id: delegation
+            name: cordis:group
+            group: true
+            isolate:
+              workflowEngine: true
+            config:
+              - id: tool-subagent-control
+                name: '@deepseek-ai/dsh-tool-subagent-control'
+              - id: tool-subagent
+                name: '@deepseek-ai/dsh-tool-subagent'
+                config:
+                  provider: spawn
+                  toolName: subagent
+                  modelSelectionSettings: true
+              - id: tool-subagent-fork
+                name: '@deepseek-ai/dsh-tool-subagent'
+                config:
+                  provider: fork
+                  toolName: subagent_fork
+              - id: workflow-ptc
+                name: '@deepseek-ai/dsh-workflow-ptc'
+                config:
+                  provider: spawn
+              - id: tool-workflow
+                name: '@deepseek-ai/dsh-tool-workflow'
+          - id: tool-ask-user
+            name: '@deepseek-ai/dsh-tool-ask-user'
+          - id: tool-todo
+            name: '@deepseek-ai/dsh-tool-todo'
+            config:
+              allowParallelInProgress: true
+          - id: tool-web
+            name: '@deepseek-ai/dsh-tool-web'
+            config:
+              fetch: true
+              searchTimeoutMs: 60000
+          - id: present
+            name: '@deepseek-ai/dsh-tool-present'
+          - id: skills-mcp-guide
+            name: mamoru-dsh-plugins/mcp
+          - id: mcp-mamoru
+            name: '@deepseek-ai/dsh-mcp-client'
+            config:
+              serverName: mamoru
+              transport: stdio
+              command: python
+              args:
+                - !!js "process.getBuiltinModule('node:path').join((() => { const p = process.getBuiltinModule('node:path'); const fs = process.getBuiltinModule('node:fs'); const own = p.dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('mamoru-dsh-plugins/package.json')); const roots = [process.env.MAMORU_QWEN_PLUGINS, p.resolve(own, '..', 'mamoru-qwen-plugins'), p.resolve(own, '..', '..', 'repos', 'mamoru-qwen-plugins')]; const root = roots.find((candidate) => candidate && fs.existsSync(p.join(candidate, 'server', 'main.py'))); if (!root) throw new Error('Mamoru MCP: mamoru-qwen-plugins not found; clone it next to mamoru-dsh-plugins or set MAMORU_QWEN_PLUGINS'); return root; })(), 'server', 'main.py')"
+              env:
+                MAMORU_SKILLS: !!js "process.getBuiltinModule('node:path').join((() => { const p = process.getBuiltinModule('node:path'); const fs = process.getBuiltinModule('node:fs'); const own = p.dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('mamoru-dsh-plugins/package.json')); const roots = [process.env.MAMORU_QWEN_PLUGINS, p.resolve(own, '..', 'mamoru-qwen-plugins'), p.resolve(own, '..', '..', 'repos', 'mamoru-qwen-plugins')]; const root = roots.find((candidate) => candidate && fs.existsSync(p.join(candidate, 'server', 'main.py'))); if (!root) throw new Error('Mamoru MCP: mamoru-qwen-plugins not found; clone it next to mamoru-dsh-plugins or set MAMORU_QWEN_PLUGINS'); return root; })(), 'server', 'skills')"
+                MAMORU_LAB: !!js "process.getBuiltinModule('node:path').join((() => { const p = process.getBuiltinModule('node:path'); const fs = process.getBuiltinModule('node:fs'); const own = p.dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('mamoru-dsh-plugins/package.json')); const roots = [process.env.MAMORU_QWEN_PLUGINS, p.resolve(own, '..', 'mamoru-qwen-plugins'), p.resolve(own, '..', '..', 'repos', 'mamoru-qwen-plugins')]; const root = roots.find((candidate) => candidate && fs.existsSync(p.join(candidate, 'server', 'main.py'))); if (!root) throw new Error('Mamoru MCP: mamoru-qwen-plugins not found; clone it next to mamoru-dsh-plugins or set MAMORU_QWEN_PLUGINS'); return root; })(), 'skills-lab')"
+                MAMORU_DSH_SKILLS: !!js "process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('mamoru-dsh-plugins/package.json')), 'skills')"
+              toolCallTimeoutMs: 660000
+              startupTimeoutMs: 60000
+              failOnStartupError: true

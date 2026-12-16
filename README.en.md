@@ -5,7 +5,9 @@
 A port of my [mamoru-claude-plugins](https://github.com/SaSOS3x/mamoru-claude-plugins) skills
 (a Claude Code plugin marketplace) to **DeepSeek Harness**. Nineteen skills grown out of real
 work: porting the DeceasedCraft modpack to Minecraft 1.21.1 NeoForge, the Space Journey mod, large
-Windows batch scripts, long projects with subagents, and looking up prices on marketplaces.
+Windows batch scripts, long projects with subagents, and looking up prices on marketplaces. Plus
+the local `mamoru-guide` entry skill for the **Mamoru MCP** mode, where the `mamoru` MCP server
+from [mamoru-qwen-plugins](https://github.com/SaSOS3x/mamoru-qwen-plugins) serves the skills.
 
 Skills live flat in `skills/<name>/SKILL.md` because DSH scans only `<root>/<name>/SKILL.md` and
 ignores nested trees. The three original plugins (`agent-workflow`, `minecraft-modding`,
@@ -23,7 +25,7 @@ This repository is the npm package `mamoru-dsh-plugins`, which declares a DSH bu
 2. Open DSH -> **Plugins** (or **Settings -> Plugins**) -> install a plugin from a Git repository ->
    enter `https://github.com/SaSOS3x/mamoru-dsh-plugins`.
 3. After installation the plugin `mamoru-dsh-plugins` appears in the list and is enabled; its
-   `preset-mamoru-work` and `preset-mamoru-minecraft-work` rows add the modes; enable them in the plugin card. Load a skill with `skill <name>` or
+   `preset-mamoru-work`, `preset-mamoru-minecraft-work` and `preset-mamoru-mcp` rows add the modes; enable them in the plugin card. Load a skill with `skill <name>` or
    invoke it as `/name`.
 
 Update with the **Update** button (reinstalls the latest commit of the branch) or by installing the
@@ -64,35 +66,86 @@ the package provider, but the duplication is still confusing).
 | File | Role |
 |---|---|
 | `package.json` | name, version, `exports`, `files`, and the bundle declaration `dsh.bundle.patch` |
-| `cordis.patch.yml` | the bundle layer: inserts two modes, `preset-mamoru-work` and `preset-mamoru-minecraft-work` |
-| `lib/core.js`, `lib/minecraft.js` | component providers: read `skills/<component>/<skill>/SKILL.md` |
+| `cordis.patch.yml` | the bundle layer: inserts three modes, `preset-mamoru-work`, `preset-mamoru-minecraft-work` and `preset-mamoru-mcp` |
+| `lib/core.js`, `lib/minecraft.js`, `lib/mcp.js` | component providers: read `skills/<component>/<skill>/SKILL.md` |
 | `lib/provider.js` | shared provider code (frontmatter, catalog, body loading per the `@deepseek-ai/dsh-skill` contract) |
 | `lib/index.js` | aggregate `mamoru-skills` plugin for old profiles: registers both components |
-| `skills/core/`, `skills/minecraft/` | the skills themselves, split by component and packed whole |
+| `skills/core/`, `skills/minecraft/` | the DSH versions of the skills, split by component and packed whole |
+| `skills/mcp/mamoru-guide/` | the local entry skill of the Mamoru MCP mode: teaches calling `mcp__mamoru__*` |
 
 The package has no dependencies: the provider uses Node built-ins only, so a Git install pulls
 nothing from the registry.
 
 ## Modes and components
 
-One package, but it adds **two agent presets**, and each preset mounts its own skills:
+One package, but it adds **three agent presets**, and each preset mounts its own skills:
 
 | Mode | Profile id | Skills inside |
 |---|---|---|
 | `mamoru-work` | `preset-mamoru-work` | `core` only: journal, delegation, skill-forge, audit, tests, shell, docs, browsing |
 | `mamoru-minecraft-work` | `preset-mamoru-minecraft-work` | `core` + `minecraft`: NeoForge 1.21.1, pack ports, worldgen, KubeJS, TPS |
+| `mamoru-mcp` | `preset-mamoru-mcp` | only the local `mamoru-guide` entry skill + the `mamoru` MCP server (stdio): 19 DSH skills from this repository's `skills/core` and `skills/minecraft`, plus the domain tools |
 
 A preset mounts its skill provider in its own scope, so `mamoru-work` does not see Minecraft skills,
 while `mamoru-minecraft-work` sees both components. The shipped Standard, PTC, Minimal and Creator
 modes do not load these skills: they have their own tool sets and prompts.
 
-Enable the modes in Plugins → `mamoru-dsh-plugins` (new rows are off by default), then pick the mode
-for a new task.
+Enable the modes in Plugins → `mamoru-dsh-plugins` (new rows are off by default, including
+`preset-mamoru-mcp`), then pick the mode for a new task.
+
+### Mamoru MCP mode
+
+The preset mounts `@deepseek-ai/dsh-mcp-client` with `serverName: mamoru` (stdio, `python
+<mamoru-qwen-plugins>/server/main.py`) and a single local skill, `mamoru-guide`.
+The DSH skill version lives separately in `skills/core` and `skills/minecraft` (19 skills:
+`windows-shell-dsh`, `windows-shell-dev`, `session-error-audit`, `port-from-1182-pack`, and the
+same-name ones shared with Qwen). The server receives it through `MAMORU_DSH_SKILLS` (the preset
+passes the `skills` path of the installed package; `deepseek.json` -> `skills_source`) and serves
+only that version: `mcp__mamoru__catalog(agent="deepseek")` → 19 DSH catalog entries,
+`mcp__mamoru__get_skill(name, agent="deepseek")` → its `SKILL.md` verbatim,
+`mcp__mamoru__get_reference(..., agent="deepseek")` → its reference. A call without `agent` or
+with `agent="qwen"` returns the Qwen version from `server/skills` (16 skills, name
+`windows-shell`). The domain tools (`kubejs_lint`, `check_layout`, `journal_lint`, ...) run the
+shared server scripts from the Qwen skill set. Every one of the 19 DSH skills now has its own
+`scripts/harness.py` and a `## Harness` section (`static`, `windows`, `dev-run`, `external`),
+so `mcp__mamoru__run_harness(skill, agent="deepseek")` runs the DSH harness. `exit 0` = verified,
+`1` = failure, `2` = environment not ready (JDK/Gradle/Minecraft or browser MCP).
+`--mutate`/`mutate=True` makes every harness go red (exit 1).
+
+Requirements:
+
+1. Python 3.11+ and `python -m pip install -r requirements.txt` from the `mamoru-qwen-plugins`
+   clone (`mcp[cli]>=1,<2`; mcp 2.x is incompatible).
+2. A `mamoru-qwen-plugins` clone next to the installed `mamoru-dsh-plugins` package (a sibling
+   folder), or its path in the `MAMORU_QWEN_PLUGINS` environment variable. For a Git-installed
+   package the sibling is `<profile>/node_modules/mamoru-qwen-plugins`; a junction to a separate
+   clone works:
+   `cmd /c mklink /J "%USERPROFILE%\.dsh\profiles\desktop\node_modules\mamoru-qwen-plugins"
+   "C:\Users\Alexandr\Desktop\repos\mamoru-qwen-plugins"`.
+3. Restart DSH after changing the path/variable and pick the mode for a new task.
+
+Skill version sync: `mamoru-qwen-plugins` contains `sync_skills.py`.
+`python sync_skills.py status` shows which DSH and Qwen files are identical, differ, or exist on
+one side only; `diff <skill> <file>` prints a unified diff; `copy <skill> <file> --from dsh|qwen`
+copies one file (script, test, reference) with LF normalization. Prose (`SKILL.md`,
+`CHANGELOG.md`) differs per environment on purpose and is ported manually with shell/tool
+adaptation (`copy` requires `--force` for it). Name map: Qwen `windows-shell` = merge of DSH
+`windows-shell-dsh` + `windows-shell-dev`; Qwen `modpack-port-neoforge/references/port-from-1182.md`
+is the former DSH `port-from-1182-pack`; DSH `session-error-audit` is `archive/session-error-audit`
+in Qwen. Each environment has its own `mamoru-guide` and its own `scripts/harness.py`: DSH
+harnesses check the DSH text/PowerShell 5.1, Qwen harnesses check the Qwen text/cmd.exe.
+
+The MCP row sets `toolCallTimeoutMs: 660000`: `run_harness` with `mutate=true` may run for minutes,
+and the MCP client's 60 s default would cut it off. If the server fails to start,
+`failOnStartupError: true` makes preset activation fail instead of silently giving a mode without
+skills. DSH does not support MCP prompts (`/mamoru_<name>`) — use the server's tools; the
+`mamoru://...` resources return the Qwen version, so DSH uses `get_skill(name, agent="deepseek")`.
 
 Compatibility: DSH 0.2.2 dropped the `@deepseek-ai/dsh-tool-subagent-control/list-agents` subpath;
 child discovery now ships inside `dsh-tool-subagent-control`. 1.2.1 removes that row from both
 modes. While the row is present (DSH 0.2.1 and older), the mode counts as broken: DSH hides it from
-the mode picker and refuses to open sessions recorded under it.
+the mode picker and refuses to open sessions recorded under it (this concerns pre-1.2.1 mode
+versions; the row is now removed in all three modes).
 
 ## Skills
 
@@ -116,6 +169,7 @@ the mode picker and refuses to open sessions recorded under it.
 | | `sinytra-connector-server-patch` | server patch for a Fabric mod on NeoForge via Connector: ITransformer, mixins, accessor, DSBG |
 | core | `readable-docs` | texts for people and the layout of a student report in docx |
 | | `windows-shell-dev` | large .bat/.cmd scripts with embedded PowerShell |
+| mcp | `mamoru-guide` | entry to the Mamoru MCP mode: `mcp__mamoru__catalog` → `get_skill(name, agent="deepseek")` → domain tools |
 
 Every skill ships a `CHANGELOG.md` (what changed, when, why) and, where needed, `scripts/`,
 `references/`, `tests/`. Skill development journals live in `skills-lab/`.

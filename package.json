@@ -1,13 +1,14 @@
 {
   "name": "mamoru-dsh-plugins",
-  "version": "1.3.0",
-  "description": "Mamoru skills for DeepSeek Harness: core and minecraft components plus two agent presets (mamoru-work, mamoru-minecraft-work).",
+  "version": "1.4.0",
+  "description": "Mamoru skills for DeepSeek Harness: core, minecraft and mcp components plus three agent presets (mamoru-work, mamoru-minecraft-work, mamoru-mcp).",
   "type": "module",
   "main": "lib/index.js",
   "exports": {
     ".": "./lib/index.js",
     "./core": "./lib/core.js",
     "./minecraft": "./lib/minecraft.js",
+    "./mcp": "./lib/mcp.js",
     "./cordis.patch.yml": "./cordis.patch.yml",
     "./package.json": "./package.json"
   },
@@ -35,6 +36,7 @@
     "deepseek-harness",
     "skills",
     "minecraft",
+    "mcp",
     "neoforge",
     "kubejs",
     "windows"

@@ -230,3 +230,11 @@ UTF-8 с BOM, `Get-Content` без BOM читает ANSI, `2>&1` даёт Native
 `env_probe.py`.
 История изменений: CHANGELOG.md в папке навыка (что, когда и почему; там же решения, которые не
 нужно отменять).
+
+## Harness
+Доказывает: env_probe, eol и classpath_jar на временных фикстурах (shadow stdlib, CRLF/LF/MIXED, Class-Path, missing), плюс структура и ключевые факты DSH-тела оболочки; мутация копии SKILL.md обязана покраснеть.
+Запуск: python scripts/harness.py [--mutate]   (из папки навыка)
+Ожидание: exit 0 = проверено; exit 1 = провал; exit 2 = среда не готова
+Класс: static
+Мутация: --mutate портит КОПИЮ SKILL.md (убирает факт про pwsh/PowerShell 5.1) - проверка обязана покраснеть
+Не покрывает: реальные команды pwsh/python/JDK на всех машинах, ограничения песочницы, установку программ; факты проверены в DSH на Windows 11.

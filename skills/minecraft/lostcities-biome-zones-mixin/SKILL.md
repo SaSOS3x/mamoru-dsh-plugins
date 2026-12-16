@@ -1,5 +1,5 @@
 ---
-name: "lostcities-biome-zones-mixin"
+name: lostcities-biome-zones-mixin
 description: "Зоны биомов по правилу (пустошь каждые N блоков) миксином на источник биомов, NeoForge 1.21.1; полоса без городов на границе стилей Lost Cities, офлайн-доказательство миксина, диапазоны зависимостей, C2ME. Триггеры: «зоны биомов», «пустошь каждые 10000 блоков», «город на границе биомов», «город другого стиля в пустоши», «миксин не сработал», «мир крашится при генерации», 'mod only supports lostcities', MultiNoiseBiomeSource, TerraBlender / Biolith."
 ---
 
@@ -70,3 +70,11 @@ fails); pass long classpaths through an `@argfile`; `unzip` exists, `zip` does n
 3. Hook at HEAD with re-entry; prove the handler order with every mod that touches the method.
 4. Build, run the whole harness on the FINAL jar (incl. `dep_check.py`), and make sure the jar you tested is byte-identical (hash) to the one you ship.
 5. Tell the user: NEW world, config keys, a command that finds the nearest zone (port: `/dczones`), the ACTIVE log line, the interpretation of "every N blocks", the strip width cost.
+
+## Harness
+Доказывает: verify_zones ловит нарушения правила зон/миксина/полосы на Java-фикстурах, формула L/ширины полосы верна, мутация HEAD→RETURN краснеет.
+Запуск: python scripts/harness.py [--mutate]   (из папки навыка)
+Ожидание: exit 0 = проверено; exit 1 = провал; exit 2 = среда не готова
+Класс: dev-run
+Мутация: --mutate обязан покраснить хотя бы одну проверку
+Не покрывает: полное применение миксинов (MainAll), ASM Verify, E2E на srg jar, диапазоны зависимостей (dep_check) и поведение в игре; они требуют JDK 21 + jar'ы игры (в DSH не выполнялся).

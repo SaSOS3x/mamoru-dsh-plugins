@@ -1,5 +1,5 @@
 ---
-name: "sinytra-connector-server-patch"
+name: sinytra-connector-server-patch
 description: "Серверный патч Fabric-мода под NeoForge через Sinytra Connector: ITransformationService/ITransformer (не ILaunchPluginService), замена миксинов после ремапа, accessor по эразу, новые классы GAME-ресурсом, без патча кэша. Триггеры: «мод не работает на сервере через Connector», «InvalidInjectionException descriptor», «InvalidAccessorException», «No candidates were found matching», «Mixin apply failed», «client_only патч», Connector server patch."
 ---
 
@@ -212,3 +212,11 @@ sidecar строка `Stopping the server` ничего не доказывае�
 исправлены; проверено решение, а не полная сборка. Проверка фактов по jar'ам (журнал, 21:35):
 9 групп, javap-команда и префикс ресурсов были неверны и исправлены.
 Границы: одна версия мода/лоадера, без клиентских проверок; шум worldgen лечится отдельным модом.
+
+## Harness
+Доказывает: patch_check ловит нарушения структуры патча (service-file, targets/replacements, accessor Mob, GAME-jar, без клиентских классов) на фикстурах, мутация краснеет.
+Запуск: python scripts/harness.py [--mutate]   (из папки навыка)
+Ожидание: exit 0 = проверено; exit 1 = провал; exit 2 = среда не готова
+Класс: dev-run
+Мутация: --mutate обязан покраснить хотя бы одну проверку
+Не покрывает: реальное применение миксинов на копии сервера (debug.log/latest.log, кэш Connector, Done+summon, sidecar exit_code), шум worldgen и DSBG в рантайме; требует JDK 21 + сервер (в DSH не выполнялся).
