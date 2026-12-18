@@ -85,7 +85,7 @@ One package, but it adds **three agent presets**, and each preset mounts its own
 |---|---|---|
 | `mamoru-work` | `preset-mamoru-work` | `core` only: journal, delegation, skill-forge, audit, tests, shell, docs, browsing |
 | `mamoru-minecraft-work` | `preset-mamoru-minecraft-work` | `core` + `minecraft`: NeoForge 1.21.1, pack ports, worldgen, KubeJS, TPS |
-| `mamoru-mcp` | `preset-mamoru-mcp` | only the local `mamoru-guide` entry skill + the `mamoru` MCP server (stdio): 19 DSH skills from this repository's `skills/core` and `skills/minecraft`, plus the domain tools |
+| `mamoru-mcp` | `preset-mamoru-mcp` | the local `mamoru-guide` entry skill + the `mamoru` MCP server (stdio): 19 DSH skills and domain tools + Playwright MCP for `browse-like-user` |
 
 A preset mounts its skill provider in its own scope, so `mamoru-work` does not see Minecraft skills,
 while `mamoru-minecraft-work` sees both components. The shipped Standard, PTC, Minimal and Creator
@@ -96,8 +96,8 @@ Enable the modes in Plugins → `mamoru-dsh-plugins` (new rows are off by defaul
 
 ### Mamoru MCP mode
 
-The preset mounts `@deepseek-ai/dsh-mcp-client` with `serverName: mamoru` (stdio) and runs the
-**bundled server of this same package**: `python <mamoru-dsh-plugins>/server/main.py`. The only
+The preset mounts two `@deepseek-ai/dsh-mcp-client` entries (stdio). The first one, `serverName: mamoru`,
+runs the **bundled server of this same package**: `python <mamoru-dsh-plugins>/server/main.py`. The only
 local skill in the mode is the `mamoru-guide` entry skill (`skills/mcp/mamoru-guide/`). The
 server reads the DSH skill version from this repository's `skills/core` and `skills/minecraft`
 (19 skills: `windows-shell-dsh`, `windows-shell-dev`, `session-error-audit`,
@@ -114,6 +114,13 @@ runs the DSH skill's `scripts/harness.py`: all 19 skills have a `## Harness` sec
 `static`, `windows`, `dev-run`, or `external`. `exit 0` = verified, `1` = failure, `2` =
 environment not ready (JDK/Gradle/Minecraft or browser MCP); `mutate=True` gives a red mutation.
 
+The second entry, `serverName: browser`, is the official **Playwright MCP** `@playwright/mcp@0.0.88`.
+It runs a real Microsoft Edge browser (headless, 1280×900) with a dedicated persistent profile under
+`%USERPROFILE%\.dsh\mamoru-browser\`; it does not touch the user's Edge profile. Its tools appear as
+`mcp__browser__browser_*`; `browse-like-user` uses them to read and interact with the loaded page.
+The `mamoru` server receives `MAMORU_BROWSER_MCP=1`, so after a restart
+`run_harness("browse-like-user")` knows that the browser environment of this mode is connected.
+
 Requirements:
 
 1. Python 3.11+ and `python -m pip install -r server/requirements.txt` from the installed
@@ -121,7 +128,11 @@ Requirements:
    `python -m pip install -r "C:\Users\Alexandr\.dsh\profiles\desktop\node_modules\mamoru-dsh-plugins\server\requirements.txt"`.
 2. No `mamoru-qwen-plugins` clone or junction is needed anymore. The server, catalog, and
    skills live inside `mamoru-dsh-plugins` and are included in the npm package `files`.
-3. Restart DSH after updating the plugin and pick the mode for a new task.
+3. Node.js 20+ and Microsoft Edge. `@playwright/mcp@0.0.88` is a package dependency; for a manual
+   copy run `npm install --prefix <mamoru-dsh-plugins> --omit=dev`. No separate Chromium download is
+   needed. Smoke test: `python server/tests/smoke_browser_mcp.py`.
+4. Restart DSH after updating the plugin and pick the mode for a new task; the running session does
+   not load the new server into an already-open task.
 
 Skill version sync: `mamoru-qwen-plugins` contains `sync_skills.py`.
 `python sync_skills.py status` shows which DSH and Qwen files are identical, differ, or exist on
@@ -196,7 +207,7 @@ The full specification is in [docs/PORTING.md](docs/PORTING.md). In short:
 - **Windows shell.** The original `windows-shell-claude-code` (Git Bash) became
   `windows-shell-dsh` (Windows PowerShell 5.1): Git Bash traps moved to history, PowerShell, python
   and JDK traps added.
-- **Browser.** DSH has no built-in browser; it is an MCP server. `browse-like-user` describes
+- **Browser.** DSH has no built-in browser; in `mamoru-mcp` mode it uses the official Playwright MCP. `browse-like-user` describes
   actions rather than another product's tool names.
 
 ## Development
@@ -213,5 +224,5 @@ The full specification is in [docs/PORTING.md](docs/PORTING.md). In short:
   (Windows 11, DSH 0.2.1-rc.5); the text marks what was not re-measured in DSH.
 - The Minecraft skills were verified on real projects under Claude Code; commands are translated to
   PowerShell 5.1, but the runs themselves were not repeated in DSH.
-- The browser skill needs a browser MCP server; without one it only reports what is missing.
+- The browser skill needs a browser MCP server; `mamoru-mcp` ships one. Other modes without it only report what is missing.
 - Session audit over compressed logs needs `python -m pip install zstandard`, or `zstd.exe` on PATH.

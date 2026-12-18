@@ -3,8 +3,8 @@
 # Three agent presets ("modes") and their skill components:
 #   mamoru-work           - daily work, only the core skills (no Minecraft)
 #   mamoru-minecraft-work - Minecraft NeoForge work, core + minecraft skills
-#   mamoru-mcp            - skills served by the mamoru MCP server (mamoru-qwen-plugins);
-#                           locally only the mamoru-guide skill plus the stdio MCP client
+#   mamoru-mcp            - skills served by the mamoru MCP server and a real browser via Playwright MCP;
+#                           locally only the mamoru-guide skill plus two stdio MCP clients
 #
 # The presets mount their own skill providers, so a session sees only the component of the
 # selected mode. Shipped Standard/PTC/Minimal/Creator modes keep their own tools and do not
@@ -243,7 +243,7 @@
       config:
         id: mamoru-mcp
         name: Mamoru MCP
-        description: 'Mamoru skills through the mamoru MCP server: the local guide routes to get_skill(name, agent="deepseek") and the domain tools.'
+        description: 'Mamoru skills through the mamoru MCP server plus Playwright MCP for searching in a real browser.'
         order: 7
         plugins:
           - id: persona
@@ -359,6 +359,32 @@
               command: python
               args:
                 - !!js "process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('mamoru-dsh-plugins/package.json')), 'server', 'main.py')"
+              env:
+                MAMORU_BROWSER_MCP: '1'
               toolCallTimeoutMs: 660000
+              startupTimeoutMs: 60000
+              failOnStartupError: true
+          - id: mcp-browser
+            name: '@deepseek-ai/dsh-mcp-client'
+            config:
+              serverName: browser
+              transport: stdio
+              command: node
+              args:
+                - !!js "process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('mamoru-dsh-plugins/package.json')), 'package.json')).resolve('@playwright/mcp/package.json')), 'cli.js')"
+                - --browser
+                - msedge
+                - --headless
+                - --viewport-size
+                - 1280,900
+                - --user-data-dir
+                - !!js "process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:os').homedir(), '.dsh', 'mamoru-browser', 'profile')"
+                - --output-dir
+                - !!js "process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:os').homedir(), '.dsh', 'mamoru-browser', 'output')"
+                - --timeout-action
+                - '10000'
+                - --timeout-navigation
+                - '60000'
+              toolCallTimeoutMs: 180000
               startupTimeoutMs: 60000
               failOnStartupError: true
