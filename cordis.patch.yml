@@ -372,8 +372,8 @@
               command: node
               args:
                 - !!js "process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:path').dirname(process.getBuiltinModule('node:module').createRequire(baseUrl).resolve('mamoru-dsh-plugins/package.json')), 'package.json')).resolve('@playwright/mcp/package.json')), 'cli.js')"
-                - --browser
-                - msedge
+                - --executable-path
+                - !!js "process.getBuiltinModule('node:process').env.MAMORU_BROWSER_EXE || process.getBuiltinModule('node:path').join(process.getBuiltinModule('node:process').env.ProgramFiles || 'C:/Program Files', 'BraveSoftware', 'Brave-Browser', 'Application', 'brave.exe')"
                 - --headless
                 - --viewport-size
                 - 1280,900

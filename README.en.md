@@ -115,8 +115,8 @@ runs the DSH skill's `scripts/harness.py`: all 19 skills have a `## Harness` sec
 environment not ready (JDK/Gradle/Minecraft or browser MCP); `mutate=True` gives a red mutation.
 
 The second entry, `serverName: browser`, is the official **Playwright MCP** `@playwright/mcp@0.0.88`.
-It runs a real Microsoft Edge browser (headless, 1280×900) with a dedicated persistent profile under
-`%USERPROFILE%\.dsh\mamoru-browser\`; it does not touch the user's Edge profile. Its tools appear as
+It runs a real Brave browser (headless, 1280×900) with a dedicated persistent profile under
+`%USERPROFILE%\.dsh\mamoru-browser\`; it does not touch the user's Brave profile. Its tools appear as
 `mcp__browser__browser_*`; `browse-like-user` uses them to read and interact with the loaded page.
 The `mamoru` server receives `MAMORU_BROWSER_MCP=1`, so after a restart
 `run_harness("browse-like-user")` knows that the browser environment of this mode is connected.
@@ -128,9 +128,11 @@ Requirements:
    `python -m pip install -r "C:\Users\Alexandr\.dsh\profiles\desktop\node_modules\mamoru-dsh-plugins\server\requirements.txt"`.
 2. No `mamoru-qwen-plugins` clone or junction is needed anymore. The server, catalog, and
    skills live inside `mamoru-dsh-plugins` and are included in the npm package `files`.
-3. Node.js 20+ and Microsoft Edge. `@playwright/mcp@0.0.88` is a package dependency; for a manual
+3. Node.js 20+ and Brave Browser. `@playwright/mcp@0.0.88` is a package dependency; for a manual
    copy run `npm install --prefix <mamoru-dsh-plugins> --omit=dev`. No separate Chromium download is
-   needed. Smoke test: `python server/tests/smoke_browser_mcp.py`.
+   needed: Playwright launches `brave.exe` by explicit path via `--executable-path`. The default is
+   `C:\Program Files\BraveSoftware\Brave-Browser\Application\brave.exe`; set `MAMORU_BROWSER_EXE`
+   before starting DSH to use another path. Smoke test: `python server/tests/smoke_browser_mcp.py`.
 4. Restart DSH after updating the plugin and pick the mode for a new task; the running session does
    not load the new server into an already-open task.
 

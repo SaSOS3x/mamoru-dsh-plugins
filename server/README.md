@@ -14,7 +14,7 @@
 | `server/agents/deepseek.json` | активный DSH-профиль: `skills_source` -> `skills` этого репозитория, компоненты `core` и `minecraft`, модели/оболочка |
 | `server/catalog.json` | 19 записей: name, description, triggers, paths, harness_class, component |
 | `server/requirements.txt` | Python-зависимость `mcp[cli]>=1,<2` (mcp 2.x несовместим) |
-| `server/tests/smoke_browser_mcp.py` | живой smoke: stdio `initialize`, 25 инструментов, навигация и DOM в реальном Edge |
+| `server/tests/smoke_browser_mcp.py` | живой smoke: stdio `initialize`, 25 инструментов, навигация, `navigator.brave` и DOM в реальном Brave |
 | `skills/core/`, `skills/minecraft/` | DSH-версии 16+ навыков: `SKILL.md`, `CHANGELOG.md`, `scripts/harness.py`, скрипты/фикстуры |
 | `skills/mcp/mamoru-guide/` | локальный 17-й навык-проводник режима (не входит в каталог сервера, загружается `skill mamoru-guide`) |
 
@@ -45,8 +45,10 @@ python server/tests/smoke_mcp.py --with-harness --with-domain
 
 В `dependencies` корневого `package.json` закреплён `@playwright/mcp@0.0.88` (нужен Node.js 20+).
 В `cordis.patch.yml` второй клиент `id: mcp-browser`, `serverName: browser`, `transport: stdio`
-запускает `node .../@playwright/mcp/cli.js` с `--browser msedge --headless --viewport-size 1280,900`.
-Отдельный Chromium не скачивается: используется установленный Microsoft Edge. Профиль и снимки
+запускает `node .../@playwright/mcp/cli.js` с `--executable-path <Brave>/brave.exe --headless --viewport-size 1280,900`.
+Отдельный Chromium не скачивается: используется установленный Brave Browser (Chromium-совместимый
+`brave.exe`; по умолчанию `C:\Program Files\BraveSoftware\Brave-Browser\Application\brave.exe`,
+другой путь задаётся `MAMORU_BROWSER_EXE`). Профиль и снимки
 лежат в `%USERPROFILE%\.dsh\mamoru-browser\`; личный профиль браузера не затрагивается.
 DSH покажет инструменты как `mcp__browser__browser_*`, рядом с `mcp__mamoru__*`.
 
@@ -57,8 +59,8 @@ npm install --prefix <путь к mamoru-dsh-plugins> --omit=dev
 python server/tests/smoke_browser_mcp.py
 ```
 
-Smoke занимает несколько секунд, открывает `https://example.com` в headless Edge и проверяет
-снимок DOM. Изменения в `cordis.patch.yml` применяются после перезапуска DSH; уже открытая
+Smoke занимает несколько секунд, открывает `https://example.com` в headless Brave, проверяет
+`navigator.brave` и снимок DOM. Изменения в `cordis.patch.yml` применяются после перезапуска DSH; уже открытая
 сессия новые инструменты не получает. Навык `browse-like-user` в режиме Mamoru MCP работает
 с этим браузером по страницам сайтов, а не через запросы к внутренним API.
 

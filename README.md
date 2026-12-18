@@ -118,11 +118,11 @@ minecraft-навыки, а `mamoru-minecraft-work` видит оба компо�
 готова (JDK/Gradle/Minecraft или браузерный MCP); `mutate=True` даёт красную мутацию.
 
 Второй клиент — `serverName: browser`, официальный **Playwright MCP** `@playwright/mcp@0.0.88`.
-Он даёт настоящий браузер Microsoft Edge: навигацию, снимок доступности DOM, клики, ввод,
+Он даёт настоящий браузер Brave: навигацию, снимок доступности DOM, клики, ввод,
 ожидание и чтение загруженной страницы. Инструменты видны как `mcp__browser__browser_*`.
 Браузер запускается по первому вызову в headless-режиме с окном 1280×900, отдельным постоянным
 профилем `%USERPROFILE%\.dsh\mamoru-browser\profile` и каталогом снимков
-`%USERPROFILE%\.dsh\mamoru-browser\output`; личный профиль Edge не используется. Навык
+`%USERPROFILE%\.dsh\mamoru-browser\output`; личный профиль Brave не используется. Навык
 `browse-like-user` работает через эту страницу, а `mcp__mamoru__*` продолжает отдавать навыки.
 Сервер `mamoru` получает `MAMORU_BROWSER_MCP=1`, поэтому после перезапуска
 `run_harness("browse-like-user")` видит, что браузерная среда режима подключена.
@@ -132,11 +132,13 @@ minecraft-навыки, а `mamoru-minecraft-work` видит оба компо�
 1. Python 3.11+ и `python -m pip install -r server/requirements.txt` из установленного
    пакета `mamoru-dsh-plugins` (`mcp[cli]>=1,<2`; mcp 2.x несовместим). Для этого ПК:
    `python -m pip install -r "C:\Users\Alexandr\.dsh\profiles\desktop\node_modules\mamoru-dsh-plugins\server\requirements.txt"`.
-2. Node.js 20+ и установленный Microsoft Edge. Зависимость `@playwright/mcp@0.0.88` объявлена
+2. Node.js 20+ и установленный Brave Browser. Зависимость `@playwright/mcp@0.0.88` объявлена
    в `dependencies` пакета, поэтому менеджер плагинов ставит её сам; для копии без менеджера:
    `npm install --prefix <mamoru-dsh-plugins> --omit=dev`. Отдельный Chromium скачивать не нужно:
-   Playwright использует канал `msedge`. Проверка без агента:
-   `python server/tests/smoke_browser_mcp.py`.
+   Playwright запускает Chromium-совместимый `brave.exe` по явному пути через `--executable-path`.
+   По умолчанию это `C:\Program Files\BraveSoftware\Brave-Browser\Application\brave.exe`;
+   другой путь можно задать переменной `MAMORU_BROWSER_EXE` перед запуском DSH. Проверка без агента:
+   `python server/tests/smoke_browser_mcp.py` — она подтверждает `navigator.brave` и DOM.
 3. Клон или junction `mamoru-qwen-plugins` больше не нужен. Сервер, каталог и навыки уже
    внутри `mamoru-dsh-plugins` (и входят в `files` npm-пакета).
 4. Перезапуск DSH после обновления плагина и выбор режима в новом задании: текущий процесс
