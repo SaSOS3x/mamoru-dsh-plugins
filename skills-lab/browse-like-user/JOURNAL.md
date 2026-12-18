@@ -392,4 +392,4 @@ TrendVision Hybrid Signature Real 4K Max — 32 470 ₽, 4.8/4, 1 шт., с 21 �
 
 ## 2026-12-18 | тест | Playwright MCP переключён с Edge на Brave
 Факт: Brave 159.1.101.66 установлен (`C:\Program Files\BraveSoftware\Brave-Browser\Application\brave.exe`); Playwright MCP запущен с `--executable-path`; smoke example.com прошёл, `navigator.brave: true`, UA HeadlessChrome без Edg.
-Не проверено: DNS, Ситилинк, МВидео после смены браузера не открывались; сменой браузера доступ к заблокированному МВидео не обходим.
+Живой DNS: headless Brave, новый временный профиль, ожидание 4 и 8 с — HTTP 403 «Доступ к сайту запрещен» с Request ID; Ситилинк и МВидео не открывал. Причина не разделена: Brave/headless или накопленный блок IP после прошлого прогона; обход не пробовал.
