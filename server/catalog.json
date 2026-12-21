@@ -12,19 +12,6 @@
     "component": "core"
   },
   {
-    "name": "browse-like-user",
-    "description": "Как искать живые данные на сайтах через браузер как обычный посетитель: цены, наличие, доставку на маркетплейсах (Wildberries, Ozon, Яндекс Маркет, Авито). Работа через страницу без запросов к внутренним API, паузы, регион через интерфейс, условия пользователя по карточкам, итог с доставкой и условием цены, капча и блок по IP. Use when looking up live prices, stock or delivery. Фразы: «найди на маркетплейсе», «сравни цены», «сайт блокирует», «капча».",
-    "triggers": [
-      "живые цены",
-      "доставка на сайте",
-      "маркетплейс",
-      "браузерный MCP"
-    ],
-    "paths": [],
-    "harness_class": "external",
-    "component": "core"
-  },
-  {
     "name": "kubejs-neoforge-2101",
     "description": "Скрипты KubeJS 2101 (NeoForge 1.21.1): ошибки JS→Java, перегрузки Rhino, Java.loadClass, переименованные методы, тайминг событий, рецепты (вкл. Create 6), JsonIO, офлайн-тесты Rhino. KubeJS 2101 scripts: number/overload crashes, renames, events. Триггеры: «скрипт не работает», «ошибка в скрипте», «кубик», CubeJS, «крафт через скрипт», «рецепт», Cannot find function, ambiguous, «после /reload», «перенеси скрипт», [KubeJS Server] errors, kubejs/startup_scripts, server_scripts, client_scripts.",
     "triggers": [

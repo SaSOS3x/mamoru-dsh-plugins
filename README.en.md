@@ -3,7 +3,7 @@
 [Русская версия](README.md)
 
 A port of my [mamoru-claude-plugins](https://github.com/SaSOS3x/mamoru-claude-plugins) skills
-(a Claude Code plugin marketplace) to **DeepSeek Harness**. Nineteen skills grown out of real
+(a Claude Code plugin marketplace) to **DeepSeek Harness**. Eighteen skills grown out of real
 work: porting the DeceasedCraft modpack to Minecraft 1.21.1 NeoForge, the Space Journey mod, large
 Windows batch scripts, long projects with subagents, and looking up prices on marketplaces. Plus
 the local `mamoru-guide` entry skill for the **Mamoru MCP** mode, where the `mamoru` MCP server
@@ -83,9 +83,9 @@ One package, but it adds **three agent presets**, and each preset mounts its own
 
 | Mode | Profile id | Skills inside |
 |---|---|---|
-| `mamoru-work` | `preset-mamoru-work` | `core` only: journal, delegation, skill-forge, audit, tests, shell, docs, browsing |
+| `mamoru-work` | `preset-mamoru-work` | `core` only: journal, delegation, skill-forge, audit, tests, shell, docs |
 | `mamoru-minecraft-work` | `preset-mamoru-minecraft-work` | `core` + `minecraft`: NeoForge 1.21.1, pack ports, worldgen, KubeJS, TPS |
-| `mamoru-mcp` | `preset-mamoru-mcp` | the local `mamoru-guide` entry skill + the `mamoru` MCP server (stdio): 19 DSH skills and domain tools + Playwright MCP for `browse-like-user` |
+| `mamoru-mcp` | `preset-mamoru-mcp` | the local `mamoru-guide` entry skill + the `mamoru` MCP server (stdio): 18 DSH skills and domain tools |
 
 A preset mounts its skill provider in its own scope, so `mamoru-work` does not see Minecraft skills,
 while `mamoru-minecraft-work` sees both components. The shipped Standard, PTC, Minimal and Creator
@@ -96,30 +96,23 @@ Enable the modes in Plugins → `mamoru-dsh-plugins` (new rows are off by defaul
 
 ### Mamoru MCP mode
 
-The preset mounts two `@deepseek-ai/dsh-mcp-client` entries (stdio). The first one, `serverName: mamoru`,
-runs the **bundled server of this same package**: `python <mamoru-dsh-plugins>/server/main.py`. The only
+The preset mounts one `@deepseek-ai/dsh-mcp-client` entry (stdio), `serverName: mamoru`.
+It runs the **bundled server of this same package**: `python <mamoru-dsh-plugins>/server/main.py`. The only
 local skill in the mode is the `mamoru-guide` entry skill (`skills/mcp/mamoru-guide/`). The
 server reads the DSH skill version from this repository's `skills/core` and `skills/minecraft`
-(19 skills: `windows-shell-dsh`, `windows-shell-dev`, `session-error-audit`,
+(18 skills: `windows-shell-dsh`, `windows-shell-dev`, `session-error-audit`,
 `port-from-1182-pack`, and the same-name ones shared with Qwen) via
 `server/agents/deepseek.json` -> `skills_source: skills`. The server catalog is
-`server/catalog.json` (19 entries). There is no runtime dependency on `mamoru-qwen-plugins`:
+`server/catalog.json` (18 entries). There is no runtime dependency on `mamoru-qwen-plugins`:
 this is a separate DSH copy of the server.
 
 In DSH the tools appear as `mcp__mamoru__catalog`, `mcp__mamoru__get_skill`, and so on. The
 default agent of this server is `deepseek`, so `mcp__mamoru__catalog()` and
 `mcp__mamoru__get_skill(name)` already return the DSH version. Explicit `agent="deepseek"` is
 accepted too; the Qwen profile does not exist in this server. `run_harness(skill, mutate=True)`
-runs the DSH skill's `scripts/harness.py`: all 19 skills have a `## Harness` section and a class
-`static`, `windows`, `dev-run`, or `external`. `exit 0` = verified, `1` = failure, `2` =
-environment not ready (JDK/Gradle/Minecraft or browser MCP); `mutate=True` gives a red mutation.
-
-The second entry, `serverName: browser`, is the official **Playwright MCP** `@playwright/mcp@0.0.88`.
-It runs a real Brave browser (headless, 1280×900) with a dedicated persistent profile under
-`%USERPROFILE%\.dsh\mamoru-browser\`; it does not touch the user's Brave profile. Its tools appear as
-`mcp__browser__browser_*`; `browse-like-user` uses them to read and interact with the loaded page.
-The `mamoru` server receives `MAMORU_BROWSER_MCP=1`, so after a restart
-`run_harness("browse-like-user")` knows that the browser environment of this mode is connected.
+runs the DSH skill's `scripts/harness.py`: all 18 skills have a `## Harness` section and a class
+`static`, `windows`, or `dev-run`. `exit 0` = verified, `1` = failure, `2` = environment not
+ready (JDK/Gradle/Minecraft); `mutate=True` gives a red mutation.
 
 Requirements:
 
@@ -128,12 +121,7 @@ Requirements:
    `python -m pip install -r "C:\Users\Alexandr\.dsh\profiles\desktop\node_modules\mamoru-dsh-plugins\server\requirements.txt"`.
 2. No `mamoru-qwen-plugins` clone or junction is needed anymore. The server, catalog, and
    skills live inside `mamoru-dsh-plugins` and are included in the npm package `files`.
-3. Node.js 20+ and Brave Browser. `@playwright/mcp@0.0.88` is a package dependency; for a manual
-   copy run `npm install --prefix <mamoru-dsh-plugins> --omit=dev`. No separate Chromium download is
-   needed: Playwright launches `brave.exe` by explicit path via `--executable-path`. The default is
-   `C:\Program Files\BraveSoftware\Brave-Browser\Application\brave.exe`; set `MAMORU_BROWSER_EXE`
-   before starting DSH to use another path. Smoke test: `python server/tests/smoke_browser_mcp.py`.
-4. Restart DSH after updating the plugin and pick the mode for a new task; the running session does
+3. Restart DSH after updating the plugin and pick the mode for a new task; the running session does
    not load the new server into an already-open task.
 
 Skill version sync: `mamoru-qwen-plugins` contains `sync_skills.py`.
@@ -171,7 +159,6 @@ versions; the row is now removed in all three modes).
 | | `skill-forge` | turning verified experience into a skill or improving an existing one |
 | | `test-mutations` | proving with mutations that a check catches what it promises |
 | | `windows-shell-dsh` | Windows in DSH: PowerShell 5.1, python.exe, JDK, encodings, exit codes |
-| | `browse-like-user` | live prices and delivery on websites through a browser MCP, without captchas |
 | minecraft | `kubejs-neoforge-2101` | KubeJS 2101 scripts, porting from 1.20.1, Rhino errors |
 | | `neoforge-mod-configs` | 1.21.1 mod configs: which file, when it is read, why it did not apply |
 | | `modpack-port-neoforge` | porting a pack 1.20.1 Forge -> 1.21.1 NeoForge with converters |
@@ -209,8 +196,7 @@ The full specification is in [docs/PORTING.md](docs/PORTING.md). In short:
 - **Windows shell.** The original `windows-shell-claude-code` (Git Bash) became
   `windows-shell-dsh` (Windows PowerShell 5.1): Git Bash traps moved to history, PowerShell, python
   and JDK traps added.
-- **Browser.** DSH has no built-in browser; in `mamoru-mcp` mode it uses the official Playwright MCP. `browse-like-user` describes
-  actions rather than another product's tool names.
+
 
 ## Development
 
@@ -226,5 +212,4 @@ The full specification is in [docs/PORTING.md](docs/PORTING.md). In short:
   (Windows 11, DSH 0.2.1-rc.5); the text marks what was not re-measured in DSH.
 - The Minecraft skills were verified on real projects under Claude Code; commands are translated to
   PowerShell 5.1, but the runs themselves were not repeated in DSH.
-- The browser skill needs a browser MCP server; `mamoru-mcp` ships one. Other modes without it only report what is missing.
 - Session audit over compressed logs needs `python -m pip install zstandard`, or `zstd.exe` on PATH.

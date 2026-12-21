@@ -3,7 +3,7 @@
 [English version](README.en.md)
 
 Порт моих навыков из [mamoru-claude-plugins](https://github.com/SaSOS3x/mamoru-claude-plugins)
-(маркетплейс плагинов Claude Code) в **DeepSeek Harness**. Девятнадцать навыков, собранных на реальной
+(маркетплейс плагинов Claude Code) в **DeepSeek Harness**. Восемнадцать навыков, собранных на реальной
 работе: порт сборки DeceasedCraft на NeoForge 1.21.1, мод Space Journey, большие .bat-скрипты для
 Windows, длинные проекты с подагентами и поиск товаров на маркетплейсах. Плюс локальный
 проводник `mamoru-guide` для режима **Mamoru MCP**, где навыки отдаёт MCP-сервер `mamoru`
@@ -86,9 +86,9 @@ powershell -NoProfile -File install.ps1 -Remove   # убрать ссылки
 
 | Режим | id в профиле | Навыки внутри |
 |---|---|---|
-| `mamoru-work` | `preset-mamoru-work` | только `core`: журнал, делегирование, skill-forge, аудит, тесты, оболочка, тексты, браузер |
+| `mamoru-work` | `preset-mamoru-work` | только `core`: журнал, делегирование, skill-forge, аудит, тесты, оболочка, тексты |
 | `mamoru-minecraft-work` | `preset-mamoru-minecraft-work` | `core` + `minecraft`: NeoForge 1.21.1, порты сборок, worldgen, KubeJS, TPS |
-| `mamoru-mcp` | `preset-mamoru-mcp` | локальный проводник `mamoru-guide` + MCP-сервер `mamoru` (stdio): 19 DSH-навыков из `skills/core` и `skills/minecraft` и доменные tools + браузерный MCP Playwright для навыка `browse-like-user` |
+| `mamoru-mcp` | `preset-mamoru-mcp` | локальный проводник `mamoru-guide` + MCP-сервер `mamoru` (stdio): 18 DSH-навыков из `skills/core` и `skills/minecraft` и доменные tools |
 
 Режим монтирует провайдер навыков в своём scope, поэтому `mamoru-work` не видит
 minecraft-навыки, а `mamoru-minecraft-work` видит оба компонента. Штатные Standard, PTC, Minimal
@@ -100,48 +100,31 @@ minecraft-навыки, а `mamoru-minecraft-work` видит оба компо�
 
 ### Режим Mamoru MCP
 
-Режим монтирует два клиента `@deepseek-ai/dsh-mcp-client` (stdio). Первый со `serverName: mamoru`
-запускает **встроенный сервер этого же пакета**: `python <mamoru-dsh-plugins>/server/main.py`. Локально
+Режим монтирует один клиент `@deepseek-ai/dsh-mcp-client` (stdio) со `serverName: mamoru`.
+Он запускает **встроенный сервер этого же пакета**: `python <mamoru-dsh-plugins>/server/main.py`. Локально
 в режиме установлен только навык-проводник `mamoru-guide` (`skills/mcp/mamoru-guide/`).
 Сервер читает DSH-версию навыков из `skills/core` и `skills/minecraft` этого репозитория
-(19 навыков: `windows-shell-dsh`, `windows-shell-dev`, `session-error-audit`,
+(18 навыков: `windows-shell-dsh`, `windows-shell-dev`, `session-error-audit`,
 `port-from-1182-pack` и общие имя-в-имя с Qwen) через `server/agents/deepseek.json` ->
-`skills_source: skills`. Каталог сервера — `server/catalog.json` (19 записей). Зависимости
+`skills_source: skills`. Каталог сервера — `server/catalog.json` (18 записей). Зависимости
 от `mamoru-qwen-plugins` во время работы нет: это отдельная DSH-копия сервера.
 
 В DSH инструменты видны как `mcp__mamoru__catalog`, `mcp__mamoru__get_skill` и т. д.
 Агент по умолчанию в этом сервере — `deepseek`, поэтому `mcp__mamoru__catalog()` и
 `mcp__mamoru__get_skill(name)` уже отдают DSH-версию. Явный `agent="deepseek"` тоже
 принимается; Qwen-профиля в этом сервере нет. `run_harness(skill, mutate=True)` запускает
-`scripts/harness.py` DSH-навыка: у всех 19 есть секция `## Harness` и класс `static`,
-`windows`, `dev-run` или `external`. `exit 0` = проверено, `1` = провал, `2` = среда не
-готова (JDK/Gradle/Minecraft или браузерный MCP); `mutate=True` даёт красную мутацию.
-
-Второй клиент — `serverName: browser`, официальный **Playwright MCP** `@playwright/mcp@0.0.88`.
-Он даёт настоящий браузер Brave: навигацию, снимок доступности DOM, клики, ввод,
-ожидание и чтение загруженной страницы. Инструменты видны как `mcp__browser__browser_*`.
-Браузер запускается по первому вызову в headless-режиме с окном 1280×900, отдельным постоянным
-профилем `%USERPROFILE%\.dsh\mamoru-browser\profile` и каталогом снимков
-`%USERPROFILE%\.dsh\mamoru-browser\output`; личный профиль Brave не используется. Навык
-`browse-like-user` работает через эту страницу, а `mcp__mamoru__*` продолжает отдавать навыки.
-Сервер `mamoru` получает `MAMORU_BROWSER_MCP=1`, поэтому после перезапуска
-`run_harness("browse-like-user")` видит, что браузерная среда режима подключена.
+`scripts/harness.py` DSH-навыка: у всех 18 есть секция `## Harness` и класс `static`,
+`windows` или `dev-run`. `exit 0` = проверено, `1` = провал, `2` = среда не готова
+(JDK/Gradle/Minecraft); `mutate=True` даёт красную мутацию.
 
 Что нужно для режима:
 
 1. Python 3.11+ и `python -m pip install -r server/requirements.txt` из установленного
    пакета `mamoru-dsh-plugins` (`mcp[cli]>=1,<2`; mcp 2.x несовместим). Для этого ПК:
    `python -m pip install -r "C:\Users\Alexandr\.dsh\profiles\desktop\node_modules\mamoru-dsh-plugins\server\requirements.txt"`.
-2. Node.js 20+ и установленный Brave Browser. Зависимость `@playwright/mcp@0.0.88` объявлена
-   в `dependencies` пакета, поэтому менеджер плагинов ставит её сам; для копии без менеджера:
-   `npm install --prefix <mamoru-dsh-plugins> --omit=dev`. Отдельный Chromium скачивать не нужно:
-   Playwright запускает Chromium-совместимый `brave.exe` по явному пути через `--executable-path`.
-   По умолчанию это `C:\Program Files\BraveSoftware\Brave-Browser\Application\brave.exe`;
-   другой путь можно задать переменной `MAMORU_BROWSER_EXE` перед запуском DSH. Проверка без агента:
-   `python server/tests/smoke_browser_mcp.py` — она подтверждает `navigator.brave` и DOM.
-3. Клон или junction `mamoru-qwen-plugins` больше не нужен. Сервер, каталог и навыки уже
+2. Клон или junction `mamoru-qwen-plugins` больше не нужен. Сервер, каталог и навыки уже
    внутри `mamoru-dsh-plugins` (и входят в `files` npm-пакета).
-4. Перезапуск DSH после обновления плагина и выбор режима в новом задании: текущий процесс
+3. Перезапуск DSH после обновления плагина и выбор режима в новом задании: текущий процесс
    не подхватывает новый сервер в уже открытую сессию.
 
 Синхронизация версий навыков: в `mamoru-qwen-plugins` есть `sync_skills.py`.
@@ -179,7 +162,6 @@ DSH убирает его из выбора режимов и не открыв�
 | | `skill-forge` | из проверенного опыта сделать новый навык или улучшить существующий |
 | | `test-mutations` | доказать мутациями, что проверка ловит то, что обещает |
 | | `windows-shell-dsh` | Windows в DSH: PowerShell 5.1, python.exe, JDK, кодировки, коды выхода |
-| | `browse-like-user` | живые цены и доставка на сайтах через браузерный MCP, без капчи |
 | minecraft | `kubejs-neoforge-2101` | KubeJS 2101: скрипты, перенос с 1.20.1, ошибки Rhino |
 | | `neoforge-mod-configs` | конфиги модов 1.21.1: какой файл, когда читается, почему не применился |
 | | `modpack-port-neoforge` | порт сборки 1.20.1 Forge -> 1.21.1 NeoForge конвертерами |
@@ -220,9 +202,7 @@ DSH убирает его из выбора режимов и не открыв�
 - **Оболочка Windows.** Исходный `windows-shell-claude-code` (Git Bash) стал
   `windows-shell-dsh` (Windows PowerShell 5.1): ловушки Git Bash убраны в историю, добавлены
   проверенные ловушки PowerShell, python и JDK.
-- **Браузер.** Встроенного браузера в DSH нет, в режиме `mamoru-mcp` подключается официальный
-  Playwright MCP; `browse-like-user` по-прежнему описывает действия, а не имена инструментов,
-  чтобы навык не ломался при смене браузерного сервера.
+
 
 ## Разработка
 
@@ -239,6 +219,5 @@ DSH убирает его из выбора режимов и не открыв�
   (Windows 11, DSH 0.2.1-rc.5) и в тексте честно помечено, что в DSH не перемерялось.
 - Навыки про Minecraft проверялись на реальных проектах в Claude Code; команды переведены на
   PowerShell 5.1, но сами прогоны в DSH не повторялись.
-- Браузерному навыку нужен браузерный MCP-сервер; в режиме `mamoru-mcp` он входит в плагин.
   Если сессия работает в другом режиме без браузерного MCP, навык только скажет, чего не хватает.
 - Аудит сессий для сжатых журналов требует `python -m pip install zstandard` или `zstd.exe` в PATH.

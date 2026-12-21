@@ -44,3 +44,9 @@ mamoru-dsh-plugins, изменения синхронизируются межд
 Почему: решение пользователя 2026-12-16 — агент должен понимать пользу локализации; практическая проверка важнее ограничений, большое число запретов может ухудшить работу.
 Проверено: check_skills.py — без замечаний; smoke сервера/каталога не менялись.
 
+## 2026-12-22 | Удалён browse-like-user, счёт 18 навыков
+
+Что: из текущей версии удалён активный навык browse-like-user (папка skills/core/browse-like-user), его запись из server/catalog.json, браузерный MCP Playwright, зависимость @playwright/mcp и smoke_browser_mcp.py; проводник обновлён на 18 DSH-навыков. Журнал skills-lab/browse-like-user оставлен как история.
+Почему: запрос пользователя 2026-12-22 убрать browse-like-user из текущей версии.
+Проверено: check_skills.py — 19 навыков (18 core/minecraft + mcp guide), 0 замечаний; server/tests/smoke_mcp.py --with-harness --with-domain — все проверки ok (prompts: 18 навыков + harness).
+

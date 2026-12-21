@@ -59,7 +59,7 @@
     }
   },
   "invocation": {
-    "catalog": "mcp__mamoru__catalog(agent=\"deepseek\") — 19 навыков DSH из mamoru-dsh-plugins",
+    "catalog": "mcp__mamoru__catalog(agent=\"deepseek\") — 18 навыков DSH из mamoru-dsh-plugins",
     "tools": "catalog() -> get_skill(name) -> доменные tools -> run_harness(skill): по умолчанию agent=deepseek, DSH-версия этого репозитория",
     "guide": "mamoru-guide — локальный навык режима Mamoru MCP в mamoru-dsh-plugins (skills/mcp/mamoru-guide/SKILL.md); загружается инструментом skill mamoru-guide",
     "native_skill_tool": "skill <name> — только для навыков, установленных в DSH локально; в режиме Mamoru MCP локально установлен только mamoru-guide",
@@ -77,5 +77,5 @@
     ],
     "rule": "Готовый путь и ошибку легко заметить — deepseek-flash; нет готового пути или ошибку трудно заметить — deepseek-v4-pro. Усилие — off/low/high/max."
   },
-  "notes": "Активный профиль DSH. Сервер mamoru — локальная копия сервера mamoru-qwen-plugins в mamoru-dsh-plugins/server, привязанная к DSH-навыкам этого репозитория (skills/core и skills/minecraft, 19 навыков). Qwen-версия и её сервер живут отдельно в mamoru-qwen-plugins; изменения навыков синхронизируются через sync_skills.py из mamoru-qwen-plugins. run_harness(skill) запускает scripts/harness.py DSH-навыка; mutate=True даёт mutation_red."
+  "notes": "Активный профиль DSH. Сервер mamoru — локальная копия сервера mamoru-qwen-plugins в mamoru-dsh-plugins/server, привязанная к DSH-навыкам этого репозитория (skills/core и skills/minecraft, 18 навыков). Qwen-версия и её сервер живут отдельно в mamoru-qwen-plugins; изменения навыков синхронизируются через sync_skills.py из mamoru-qwen-plugins. run_harness(skill) запускает scripts/harness.py DSH-навыка; mutate=True даёт mutation_red."
 }

@@ -2,7 +2,7 @@
 """Smoke MCP-сервера mamoru, встроенного в mamoru-dsh-plugins (DSH-версия).
 
 Запуск из корня плагина: python server/tests/smoke_mcp.py [--with-harness] [--with-domain]
-Проверяет: stdio initialize, tools, resources, prompts, catalog() -> 19 DSH-навыков,
+Проверяет: stdio initialize, tools, resources, prompts, catalog() -> 18 DSH-навыков,
 get_skill() -> DSH-секция skills/core|minecraft (без agent), get_reference, run_harness
 (exit 0; с --with-harness ещё и mutation_red), Qwen-only имя windows-shell недоступно,
 agents() -> только deepseek.
@@ -67,12 +67,12 @@ async def main():
             names = {e["name"] for e in cat} if isinstance(cat, list) else set()
             expected = {p.name for g in ("core", "minecraft") for p in (SKILLS / g).iterdir()
                         if p.is_dir() and (p / "SKILL.md").is_file()}
-            check("catalog() по умолчанию: 19 DSH-навыков этого репозитория",
-                  isinstance(cat, list) and len(cat) == 19 and names == expected
+            check("catalog() по умолчанию: 18 DSH-навыков этого репозитория",
+                  isinstance(cat, list) and len(cat) == 18 and names == expected
                   and {"windows-shell-dsh", "windows-shell-dev", "session-error-audit",
                        "port-from-1182-pack"} <= names and "windows-shell" not in names,
                   f"{len(cat) if isinstance(cat, list) else cat} {sorted(names ^ expected)[:5]}")
-            check("catalog(): harness_class у всех 19",
+            check("catalog(): harness_class у всех 18",
                   isinstance(cat, list) and all(e.get("harness_class") in {"static", "windows", "dev-run", "external"} for e in cat)
                   and {e["name"]: e["harness_class"] for e in cat}.get("windows-shell-dev") == "windows")
 
@@ -113,7 +113,7 @@ async def main():
             check("resources/read: DSH-тело навыка", "## Harness" in r.contents[0].text)
             prompts = await session.list_prompts()
             pnames = {p.name for p in prompts.prompts}
-            check("prompts: 19 навыков + harness", len(pnames) >= 20 and "mamoru_harness" in pnames)
+            check("prompts: 18 навыков + harness", len(pnames) >= 19 and "mamoru_harness" in pnames)
             p = await session.get_prompt("mamoru_project_journal", {"task": "тест"})
             check("prompts/get: тело + Task", "Task: тест" in p.messages[0].content.text)
 

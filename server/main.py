@@ -2,7 +2,7 @@
 """MCP-сервер "mamoru" в mamoru-dsh-plugins: DSH-версия сервера из mamoru-qwen-plugins.
 
 Транспорты: stdio (по умолчанию) и streamable-http (MAMORU_TRANSPORT=streamable-http).
-Навыки - этот репозиторий: skills/core/<name>/ и skills/minecraft/<name>/ (19 DSH-навыков);
+Навыки - этот репозиторий: skills/core/<name>/ и skills/minecraft/<name>/ (18 DSH-навыков);
 локальный проводник режима mamoru-guide лежит в skills/mcp/mamoru-guide и в каталог
 сервера не входит. Профиль server/agents/deepseek.json (active) читает skills_source
 "skills" с компонентами core/minecraft; агент по умолчанию - deepseek.
@@ -185,7 +185,7 @@ def _existing_path(path: str, kind: str) -> str:
 
 @mcp.tool(annotations=READ_ONLY)
 def catalog(agent: str = DEFAULT_AGENT) -> list:
-    """Каталог DSH-навыков Mamoru (19): name, description, triggers, paths, harness_class, component.
+    """Каталог DSH-навыков Mamoru (18): name, description, triggers, paths, harness_class, component.
     agent по умолчанию deepseek (DSH-версия этого репозитория);
     имена windows-shell-dsh / windows-shell-dev и др.
     Первый шаг проводника: сопоставь задачу с triggers, затем get_skill(name)."""
@@ -267,7 +267,7 @@ def run_harness(skill: str, mutate: bool = False, agent: str = DEFAULT_AGENT) ->
 @mcp.tool(annotations=READ_ONLY)
 def agents() -> list:
     """Профиль deepseek - активный: DSH-версия навыков этого репозитория,
-    skills_source -> skills/core + skills/minecraft (19 навыков), оболочка PowerShell 5.1."""
+    skills_source -> skills/core + skills/minecraft (18 навыков), оболочка PowerShell 5.1."""
     return [_profile(p.stem) for p in sorted(AGENTS_DIR.glob("*.json"))]
 
 

@@ -5,7 +5,7 @@ description: 'Точка входа в навыки Mamoru через локал
 # Mamoru guide для DeepSeek Harness
 
 У Mamoru две версии навыков. DSH-версия живёт в этом репозитории
-(`mamoru-dsh-plugins`: `skills/core/<name>/`, `skills/minecraft/<name>/`, 19 навыков).
+(`mamoru-dsh-plugins`: `skills/core/<name>/`, `skills/minecraft/<name>/`, 18 навыков).
 Встроенный MCP-сервер `mamoru` (`server/main.py` этого плагина) запускается режимом
 Mamoru MCP и отдаёт именно её: агент по умолчанию в сервере — `deepseek`. Qwen-версия
 (16 навыков, имена вроде `windows-shell`) живёт отдельно в `mamoru-qwen-plugins` и для DSH
@@ -26,7 +26,7 @@ Mamoru MCP и отдаёт именно её: агент по умолчанию
 
 ## Порядок работы
 
-1. `mcp__mamoru__catalog()` → 19 DSH-навыков этого репозитория; сопоставь задачу с
+1. `mcp__mamoru__catalog()` → 18 DSH-навыков этого репозитория; сопоставь задачу с
    `triggers` / `description` / `paths`. У DSH-версии свои имена: `windows-shell-dsh`
    (оболочка DSH, PowerShell 5.1), `windows-shell-dev` (большие `.bat`/`.cmd`),
    `session-error-audit`, `port-from-1182-pack`.
@@ -40,7 +40,7 @@ Mamoru MCP и отдаёт именно её: агент по умолчанию
    этих же DSH-навыков (`env_probe` — в `windows-shell-dsh`, `analyze_batch` — в
    `windows-shell-dev`), это общий инструмент, а не текст навыка.
 4. Перед «готово»: `mcp__mamoru__run_harness(skill)` → `exit` 0; для static-навыков также
-   `mutate=True` → `mutation_red: true`. У всех 19 DSH-навыков есть собственный `harness.py`
+   `mutate=True` → `mutation_red: true`. У всех 18 DSH-навыков есть собственный `harness.py`
    в папке навыка, и `run_harness` запускает именно его. `exit` 1 = провал, `exit` 2 =
    среда не готова (JDK/Gradle/Minecraft/браузерный MCP) — честно скажи, что не проверено.
 5. Референсы: `mcp__mamoru__get_reference(skill, file)`. Журналы разработки:

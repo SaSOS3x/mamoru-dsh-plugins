@@ -1,6 +1,6 @@
 {
   "name": "mamoru-dsh-plugins",
-  "version": "1.6.1",
+  "version": "1.7.0",
   "description": "Mamoru skills for DeepSeek Harness: core, minecraft and mcp components plus three agent presets (mamoru-work, mamoru-minecraft-work, mamoru-mcp).",
   "type": "module",
   "main": "lib/index.js",
@@ -41,8 +41,5 @@
     "neoforge",
     "kubejs",
     "windows"
-  ],
-  "dependencies": {
-    "@playwright/mcp": "0.0.88"
-  }
+  ]
 }
