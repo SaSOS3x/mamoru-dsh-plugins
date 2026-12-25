@@ -301,7 +301,9 @@ def main():
             items.append({
                 'kind': 'p', 'el': el, 'text': text, 'blank': is_blank(el), 'list': lvl is not None,
                 'ilvl': wv(lvl, 'ilvl') if lvl is not None else None, 'ind': ind, 'sp': sp,
-                'h1': outline == '0', 'page_before': page_before, 'page_break': has_page_break(el),
+                'h1': outline == '0', 'h2': outline == '1',
+                'jc': doc.prop(layers, 'jc', ['val']).get('val'),
+                'page_before': page_before, 'page_break': has_page_break(el),
                 'sect': el.find(f'{q("pPr")}/{q("sectPr")}') is not None,
                 'drawing': next(_iter(el, q('drawing'), q('pict')), None) is not None,
                 'code': is_code(el, chain),
@@ -387,19 +389,24 @@ def main():
             bad('нет пустой строки перед заголовком первого уровня', it)
         if it['h1'] and it['page_before'] and i > 0 and items[i - 1].get('blank'):
             bad('пустая строка перед заголовком с новой страницы (останется внизу прошлой страницы)', it)
-        if it['h1'] and i > 0:
-            # Заголовки после первого: красная строка и шрифт (ГОСТ, правка пользователя 2026-12-13).
+        if it['h1'] or it.get('h2'):
+            # Заголовок любого уровня: интервал 1,5, красная строка 1,25 см и шрифт.
+            # Правка пользователя 2026-12-25 (ЛР7): первый заголовок больше не освобождён,
+            # отступ и интервал проверяются и у второго уровня.
+            line, rule = it['sp'].get('line'), it['sp'].get('lineRule', 'auto')
+            if line is None or int(line) != args.line or rule != 'auto':
+                bad(f'заголовок: интервал {line or "не задан"}/{rule}, нужен {args.line}/auto', it)
             ind = it['ind']
             first = int(ind.get('firstLine', 0))
             hanging = int(ind.get('hanging', 0))
             if hanging or abs(first - args.indent) > 10:
-                bad(f'заголовок после первого: нет красной строки (первая строка {first}, выступ {hanging}, '
+                bad(f'заголовок: нет красной строки (первая строка {first}, выступ {hanging}, '
                     f'нужно {args.indent}, 0)', it)
             runs = [r for r in it['el'].iter(q('r')) if text_of(r).strip()]
             if runs:
                 font, _ = eff_run(doc, runs[0], it['el'])
                 if font != args.font:
-                    bad(f'заголовок после первого: шрифт {font or "не задан"}, нужен {args.font}', it)
+                    bad(f'заголовок: шрифт {font or "не задан"}, нужен {args.font}', it)
         if it['blank']:
             if i > 0 and items[i - 1].get('blank'):
                 bad('две пустые строки подряд', items[i - 1] if items[i - 1]['text'] else it)
@@ -423,6 +430,16 @@ def main():
         sp = it['sp']
         if int(sp.get('before', 0)) or int(sp.get('after', 0)) or int(sp.get('beforeLines', 0)) or int(sp.get('afterLines', 0)):
             bad('интервал перед или после абзаца не 0', it)
+        # Межстрочный интервал 1,5 у каждого абзаца - и у текста, и у подписей (правка 2026-12-25).
+        if not it['blank'] and not it['code'] and not it['drawing'] and not it['sect'] \
+                and not (it['h1'] or it.get('h2')):
+            line, rule = sp.get('line'), sp.get('lineRule', 'auto')
+            if line is None or int(line) != args.line or rule != 'auto':
+                bad(f'абзац: интервал {line or "не задан"}/{rule}, нужен {args.line}/auto', it)
+        # Подписи таблиц и рисунков выравниваются по ширине строки, а не по центру (правка 2026-12-25).
+        if it['text'].startswith(('Таблица ', 'Рисунок ', 'Листинг ')):
+            if (it.get('jc') or 'left') != 'both':
+                bad(f'подпись: выравнивание {it.get("jc") or "не задано"}, нужно по ширине (both)', it)
 
     # Формулы: индексы и расчёты только формулами Word (в абзацах и в ячейках таблиц)
     main_els = [el for el in doc.body if el.tag in (q('p'), q('tbl'))][start:]

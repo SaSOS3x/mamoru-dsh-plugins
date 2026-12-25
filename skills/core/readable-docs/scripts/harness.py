@@ -76,9 +76,13 @@ def p(text="", ppr="", rpr=""):
     return f'<w:p>{ppr}{run}</w:p>'
 
 
-H1 = '<w:pPr><w:outlineLvl w:val="0"/></w:pPr>'
-# Заголовок после первого: красная строка 709 (ГОСТ, правка 2026-12-13).
-H1_IND = '<w:pPr><w:outlineLvl w:val="0"/><w:ind w:firstLine="709"/></w:pPr>'
+# Заголовок любого уровня (и первый тоже) идёт с красной строки 709 (правка 2026-12-25).
+H1 = '<w:pPr><w:outlineLvl w:val="0"/><w:ind w:firstLine="709"/></w:pPr>'
+H1_IND = H1
+# Заголовок без красной строки - для фикстуры new_bad (нарушены только правила 2026-12-13).
+H1_NOIND = '<w:pPr><w:outlineLvl w:val="0"/></w:pPr>'
+# Подпись таблицы выравнивается по ширине строки (правка 2026-12-25).
+CAP = '<w:pPr><w:jc w:val="both"/></w:pPr>'
 LI = '<w:pPr><w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr></w:pPr>'
 TNR = '<w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/></w:rPr>'
 TNR11 = ('<w:rPr><w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman"/>'
@@ -108,13 +112,13 @@ def document(defects=False, new_bad=False):
     if not defects:
         body.append(p())  # пустая строка перед подписью таблицы
     body += [
-        p("Таблица 1 - Пример таблицы"),
+        p("Таблица 1 - Пример таблицы", CAP),
         TBL_BAD if bad_new else TBL_GOOD,
         p(),
         p("первый пункт списка", LI),
         p("второй пункт списка", LI),
         p(),
-        p("2 Вторая часть", H1 if bad_new else H1_IND, '' if bad_new else TNR),
+        p("2 Вторая часть", H1_NOIND if bad_new else H1, '' if bad_new else TNR),
         p("Заключение."),
     ]
     if defects:
@@ -144,6 +148,24 @@ def corrupt_docx(src, dst):
             if item == "word/document.xml":
                 data = data.replace(b'<w:ind w:firstLine="709"/>', b'<w:ind w:firstLine="0"/>')
                 data = data.replace(b'<w:sz w:val="22"/>', b'<w:sz w:val="28"/>')
+            zout.writestr(item, data)
+
+
+def corrupt_docx25(src, dst):
+    """Точечная порча копии по правилам 2026-12-25: заголовку - интервал 240, красная строка 0,
+    подписи - выравнивание по центру, абзацу - интервал 240. Старые правила не тронуты."""
+    with zipfile.ZipFile(src) as zin, zipfile.ZipFile(dst, "w", zipfile.ZIP_DEFLATED) as zout:
+        for item in zin.namelist():
+            data = zin.read(item)
+            if item == "word/document.xml":
+                data = data.replace('<w:outlineLvl w:val="0"/><w:ind w:firstLine="709"/>'.encode(),
+                                    '<w:outlineLvl w:val="0"/><w:spacing w:line="240" w:lineRule="auto"/>'
+                                    '<w:ind w:firstLine="0"/>'.encode())
+                data = data.replace(b'<w:pPr><w:jc w:val="both"/></w:pPr>',
+                                    b'<w:pPr><w:jc w:val="center"/></w:pPr>')
+                data = data.replace('<w:p><w:r><w:t xml:space="preserve">Заключение.</w:t></w:r></w:p>'.encode(),
+                                    '<w:p><w:pPr><w:spacing w:line="240" w:lineRule="auto"/></w:pPr>'
+                                    '<w:r><w:t xml:space="preserve">Заключение.</w:t></w:r></w:p>'.encode())
             zout.writestr(item, data)
 
 
@@ -210,10 +232,21 @@ def main():
         # и таблица (TNR 11 пт). Фикстура нарушает только их - проверка обязана поймать.
         r = run("check_layout.py", str(new_bad_docx))
         check("layout-new-rules-rejected",
-              r.returncode == 1 and "заголовок после первого: нет красной строки" in r.stdout
-              and "заголовок после первого: шрифт" in r.stdout
+              r.returncode == 1 and "заголовок: нет красной строки" in r.stdout
+              and "заголовок: шрифт" in r.stdout
               and "таблица: шрифт" in r.stdout
               and "таблица: кегль" in r.stdout)
+
+        # 4c. Правила 2026-12-25: интервал 1,5 у всех абзацев и заголовков, красная строка
+        # у всех заголовков (и у первого, и у второго уровня), подписи по ширине строки.
+        bad25_docx = tmp / "bad25.docx"
+        corrupt_docx25(clean_docx, bad25_docx)
+        r = run("check_layout.py", str(bad25_docx))
+        check("layout-2026-12-25-rejected",
+              r.returncode == 1 and "заголовок: интервал" in r.stdout
+              and "заголовок: нет красной строки" in r.stdout
+              and "подпись: выравнивание" in r.stdout
+              and "абзац: интервал" in r.stdout)
 
     # 5. Структура навыка: фронтматтер, описание <= 500, формат Harness, скрипты на месте.
     skill = (HERE / "SKILL.md").read_text(encoding="utf-8")
